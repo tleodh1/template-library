@@ -133,6 +133,11 @@ function paint(){
  get('gate').hidden=loaded;get('lock').hidden=!loaded;get('facets').hidden=!loaded;
  document.querySelector('.hero h1').textContent=tab==='조직문화'?'조직문화 자료실':'주주사 보고 자료실';
  const q=get('q').value.trim();
+ const home=!tab&&!q;
+ document.body.classList.toggle('work-home',home);get('diary').hidden=!home;get('doc-area').hidden=home;get('home-lock').hidden=!loaded;get('home-access').hidden=!home||loaded;
+ const gateParent=home?get('home-access'):get('doc-area');
+ if(get('gate').parentElement!==gateParent)gateParent.insertBefore(get('gate'),home?null:get('culture'));
+ if(home){get('count').textContent='';get('list').replaceChildren();Culture.render(get('culture'),false,'','','','');return}
  const candidates=docs.filter(d=>(!tab||d.category===tab)&&(!subtype||d.kind===subtype));
  get('subtypes').replaceChildren();
  if(tab)for(const k of ['',...topics[tab]])get('subtypes').append(button(k||'전체 분류',()=>{subtype=k;month='';if(tab==='조직문화')Culture.route('compare',k,0);paint();},k===subtype));
@@ -172,18 +177,21 @@ async function unlock(raw){
  const stream=new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(stream).json();}
  const manifest=await fetch("/reports/catalog.json",{cache:"no-store"});if(!manifest.ok)throw Error("자료 목록을 읽을 수 없습니다.");const chunks=await manifest.json();
  const [blocks,links]=await Promise.all([Promise.all(chunks.map(part)),part("files.bin")]);const catalog=blocks.flat().map(d=>d.asset===undefined?d:{...d,id:typeof links[d.asset]==='string'?links[d.asset]:links[d.asset]?.id,packed:links[d.asset]?.packed});if(catalog.some(d=>!d.id&&!d.url))throw Error("자료 링크를 불러올 수 없습니다.");
- const cultureData=await part("culture.bin");await Culture.open(cultureData,cryptoKey);docs=prepareCatalog([...catalog,...cultureData.docs]);
+ const [cultureData,work]=await Promise.all([part('culture.bin'),part('work/diary.bin')]);WeeklyPpt.open(cryptoKey,work);await Culture.open(cultureData,cryptoKey);docs=prepareCatalog([...catalog,...cultureData.docs]);
  loaded=true;deepCulture();try{sessionStorage.setItem('report-key',key);if(get('remember').checked)localStorage.setItem('report-key',key);}catch{}get('error').textContent='';paint();
 }
-initNav();
+initNav();Diary.init();
+get('monthly-forms').onclick=()=>choose('Monthly','양식·근거자료');get('template-dl').onclick=()=>WeeklyPpt.action(null);get('home-lock').onclick=()=>get('lock').click();
 get('reset').onclick=()=>choose('');
 get('month').onchange=()=>{month=get('month').value;paint();};
 get('q').oninput=paint;
-get('lock').onclick=()=>{sessionStorage.removeItem('report-key');localStorage.removeItem('report-key');Culture.lock();docs=[];loaded=false;get('key').value='';paint();};
+get('lock').onclick=()=>{sessionStorage.removeItem('report-key');localStorage.removeItem('report-key');Culture.lock();WeeklyPpt.lock();docs=[];loaded=false;get('key').value='';paint();};
 get('key').onchange=async e=>{try{await unlock(await e.target.files[0].text());}catch(err){get('error').textContent=err.message;}};
 async function briefs(){
  try{const r=await fetch('/reports/weekly.json',{cache:'no-store'});if(!r.ok)throw Error();const {reports}=await r.json();
- for(const [i,b] of reports.slice().sort((a,b)=>b.date.localeCompare(a.date)).entries()){const details=el('details','');details.open=i===0;details.append(el('summary',b.title),el('p',b.period));
+ const finalDates=new Set(reports.filter(x=>x.stage!=='preview').map(x=>x.reportDate||x.date));
+ const visible=reports.filter(x=>x.stage!=='preview'||!finalDates.has(x.reportDate)).sort((a,b)=>(b.reportDate||b.date).localeCompare(a.reportDate||a.date)||b.date.localeCompare(a.date));get('issues').replaceChildren();
+ for(const [i,b] of visible.entries()){const details=el('details','');details.open=i===0;details.append(el('summary',b.title),el('p',b.period));if(b.items&&['정부정책','대출시장','임대차시장','매매시장'].every(c=>b.items.some(x=>x.category.replace(/\s/g,'')===c&&Array.isArray(x.slideLines)))){const dl=button((b.stage==='preview'?'사전본':'이번 회차')+' Weekly PPT 다운로드',()=>WeeklyPpt.action(b));dl.className='weekly-dl';details.append(dl)}
  for(const item of b.items){details.append(el('strong',item.category),el('p',item.text));if(/^https?:\/\//.test(item.url)){const a=el('a',item.source);a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';details.append(a);}}get('issues').append(details);}
  }catch{get('issues').textContent='주간 브리핑을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';}
 }

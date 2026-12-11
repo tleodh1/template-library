@@ -21,3 +21,11 @@ reports/weekly.json의 reports에 보고일(date), 제목(title), 조사 기간(
 다음 달 자료가 들어오면 scripts/update_culture.py에 연월, 비공개 JSON 경로, --key-file을 전달합니다. people에는 name, team, registeredTeam, grade, source를, issues에는 title, topic, family, request, state, result, basis를 기재합니다. docs에는 정규화한 파일명(title), 대상자 또는 운영결과(sub), 보관함 ID(id), 검색할 문단(sections)을 기재합니다. 전달한 월의 해당 항목만 교체합니다. 사용자 원본과 열람키는 저장소에 올리지 않습니다.
 
 선정 확정은 참석과 별도로 관리합니다. 확정 결과는 브라우저에 암호화해 저장하며, 명단 백업·복원으로 다른 기기에 옮길 수 있습니다.
+
+## 2027년 보고 다이어리
+
+첫 화면은 reports/diary-2027.json의 연간 일정과 공개 주간 시장동향을 표시합니다. 원본 경영관리팀 달력의 동그라미가 Monthly, 나머지 수요일이 Weekly입니다. 보고일과 같은 날 저녁의 다음 회차 양식 배포를 구분합니다. 배포 완료 체크는 기기별로 보관하며 외부로 전송하지 않습니다.
+
+매주 월요일 10시(서울)에 reports/weekly.json에 날짜별 보고를 추가합니다. reportDate는 해당 월요일, date는 자료 마감일, stage는 preview 또는 final입니다. items의 정부정책·대출시장·임대차시장·매매시장 각 항목에 category, text, source, url 및 slideLines(1~3개, 각 58자 이하)를 기입합니다. 공개 정보만 기록합니다. 정식 회차가 등록되면 동일 회차 사전본 대신 정식 자료를 표시합니다.
+
+주간 PPT는 브라우저에서 열람키로 복호화한 원본에 해당 회차 문안을 반영합니다. 슬라이드 2의 시장동향 네 항목과 이에 딸린 출처 문구·링크만 바뀝니다. 표지와 사내 실적 등 나머지 내용은 양식 원본대로 유지합니다. 공개 저장소에는 원본 PPT와 열람키를 올리지 않습니다. JSZip 3.10.1 배포본과 라이선스는 assets/vendor에 있습니다.

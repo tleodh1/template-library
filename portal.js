@@ -1,7 +1,7 @@
 'use strict';
 const get = id => document.getElementById(id);
 const el = (tag, text, cls) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; return n; };
-let docs = [], tab = '', limit = 30, loaded = false;
+let docs = [], tab = '', loaded = false;
 const groups = [['주담대','주택담보대출','담보대출'],['전월세','임대차','전세','월세'],['주간보고','위클리','주간','weekly'],['먼슬리','월간','monthly'],['집값','매매가격','주택가격','아파트값'],['사업계획','사업기획','중장기계획'],['타운홀','타운홀미팅','townhall'],['워크숍','워크샵','워크쇼프'],['우리사주','사주조합'],['이사회','거버넌스','지배구조'],['실사','바이릿지','볼트온'],['권리조사','권원조사'],['실적','손익','영업수익','매출'],['갱신','재계약']];
 const norm = s => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const words = s => s.normalize('NFKC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
@@ -12,19 +12,145 @@ function rank(d, query) {
  for(const word of tokens){ let best=0; for(const t of variants(word)){ if(d.nt.includes(t))best=Math.max(best,t===word?12:8);else if(d.nb.includes(t))best=Math.max(best,t===word?5:3); } if(!best)return -1;score+=best; }
  return score;
 }
+const topics = {
+ Weekly: ['주간보고', '작성 양식', '동향 기사'],
+ Monthly: ['실적', '실적 외', '통합·구분 미표기', '양식·근거자료', '원본 ZIP'],
+ 사업기획: ['타운홀미팅', '내부 워크숍', '스톤 워크숍', 'C-Level 워크숍', '사업계획', 'IR', '시장지표·전망']
+};
+const fileLabels = {PPTX:'PPT', PPT:'PPT', PDF:'PDF', XLSX:'엑셀', XLS:'엑셀', ZIP:'ZIP', 기사:'기사'};
+const categoryName = k => k === '사업기획' ? k : '주주사 '+k;
+let subtype='', format='', month='';
+function classify(d){
+ const n=norm(d.title);
+ if(d.category==='Weekly')return d.ext==='기사'?'동향 기사':/양식/.test(n)?'작성 양식':'주간보고';
+ if(d.category==='Monthly'){
+  if(d.ext==='ZIP')return '원본 ZIP';
+  if(/실적외|실적제외|비재무/.test(n))return '실적 외';
+  if(/실적|손익/.test(n))return '실적';
+  if(/양식/.test(d.title+d.location)||/재적현황/.test(n))return '양식·근거자료';
+  return '통합·구분 미표기';
+ }
+ if(/스톤|스톤데이|stoneday|stonepe/.test(n))return '스톤 워크숍';
+ if(/타운홀|townhall/.test(n))return '타운홀미팅';
+ if(/clevel/.test(n)&&/워크샵|워크숍|workshop/.test(n))return 'C-Level 워크숍';
+ if(/워크샵|워크숍|workshop/.test(n))return '내부 워크숍';
+ if(/시장지표|경제산업전망/.test(n))return '시장지표·전망';
+ if(/refineir|투자자설명/.test(n))return 'IR';
+ return '사업계획';
+}
+function coverDate(d){
+ if(!['주간보고','실적','실적 외','통합·구분 미표기'].includes(d.kind))return '';
+ const cover=(d.sections[0]||'').split(/일\s*자\s*[:：]|작성자/)[0].replace(/\s/g,'');
+ const m=cover.match(/(20\d\d)[.년/-](\d{1,2})[.월/-](\d{1,2})(?!\d)/);
+ if(!m)return '';
+ const s=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+ return Number.isFinite(Date.parse(s))&&new Date(s).toISOString().startsWith(s)?s:'';
+}
+function describe(d){
+ d.kind=classify(d);d.fileType=fileLabels[d.ext]||d.ext;
+ const cover=coverDate(d);
+ d.period=cover||d.date||'';
+ d.basis=cover?'표지 보고일':d.period.length===10?'자료 기준일':d.period?'자료 월':'';
+ d.nt=norm([d.title,d.category,d.desc,d.location,d.kind,d.fileType,d.date,d.period].join(' '));
+ d.nb=norm(d.sections.join(' '));
+ return d;
+}
+function prepareCatalog(catalog){
+ const records=catalog.map(describe);
+ const confirmed=new Map();
+ const key=d=>[d.category,d.date].join('|');
+ for(const d of records){
+  if(d.basis!=='표지 보고일'||d.date.length!==10)continue;
+  if(!confirmed.has(key(d)))confirmed.set(key(d),new Set());
+  confirmed.get(key(d)).add(d.period);
+ }
+ for(const d of records){
+  const related=confirmed.get(key(d));
+  if(d.kind==='주간보고'&&d.basis==='자료 기준일'&&related?.size===1){
+   d.period=[...related][0];d.basis='같은 파일 기준일의 보고 회차';d.nt+=norm(d.period);
+  }
+ }
+ return records;
+}
+function button(text, action, selected){
+ const b=el('button',text);b.type='button';b.addEventListener('click',action);
+ if(selected!==undefined)b.setAttribute('aria-pressed',String(selected));
+ return b;
+}
+function closeMenus(){
+ document.querySelectorAll('.pop').forEach(p=>p.hidden=true);
+ document.querySelectorAll('.navTrigger').forEach(b=>b.setAttribute('aria-expanded','false'));
+}
+function choose(category, kind=''){
+ tab=category;subtype=kind;month='';format='';get('q').value='';closeMenus();paint();
+}
+function initNav(){
+ for(const [cat,kinds] of Object.entries(topics)){
+  const wrap=el('div','','navgroup'),pop=el('div','','pop'),trigger=el('button',categoryName(cat),'navTrigger');
+  trigger.dataset.tab=cat;trigger.setAttribute('aria-expanded','false');pop.hidden=true;
+  function open(){closeMenus();pop.hidden=false;trigger.setAttribute('aria-expanded','true');}
+  trigger.onclick=()=>{choose(cat);open();};
+  wrap.onpointerenter=e=>{if(e.pointerType==='mouse')open();};
+  wrap.onpointerleave=e=>{if(e.pointerType==='mouse'&&!wrap.contains(document.activeElement))closeMenus();};
+  wrap.onfocusout=e=>{if(!wrap.contains(e.relatedTarget))closeMenus();};
+  pop.append(button(categoryName(cat)+' 전체',()=>choose(cat)),...kinds.map(k=>button(k,()=>{choose(cat,k);get('heading').scrollIntoView({block:'start'});})));
+  wrap.append(trigger,pop);get('nav').append(wrap);
+ }
+ document.addEventListener('click',e=>{if(!get('nav').contains(e.target))closeMenus();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=document.querySelector('.navTrigger[aria-expanded="true"]');closeMenus();if(b)b.focus();}});
+}
+function fileRow(d,query){
+ const row=el('article','','row'),info=el('div','','info');
+ row.append(el('span',d.fileType,'type'),info);info.append(el('div',d.title,'name'));
+ const meta=[d.period&&d.basis+' '+d.period,d.date!==d.period&&d.date&&'자료 기준 '+d.date,d.location].filter(Boolean).join(' · ');if(meta)info.append(el('div',meta,'meta'));
+ if(query){const terms=words(query).flatMap(variants);const snippet=d.sections.find(s=>terms.some(t=>norm(s).includes(t)));if(snippet){const at=Math.max(0,...terms.map(t=>snippet.toLowerCase().indexOf(t)));info.append(el('p',(at>64?'…':'')+snippet.slice(Math.max(0,at-60),at+90),'match'));}}
+ const a=el('a',d.packed?'원본 ZIP':d.id?'다운로드':'기사 보기','link');
+ a.href=d.id?'https://chatgpt.com/api/library/files/'+encodeURIComponent(d.id)+'/download':d.url;
+ a.target='_blank';a.rel='noopener noreferrer';const titleLink=a.cloneNode(false);titleLink.className='file-title';titleLink.textContent=d.title;info.firstChild.replaceChildren(titleLink);row.append(a);return row;
+}
+function drawGroup(parent,title,rows,query,expanded){
+ const box=el('details','','folder');box.open=expanded;
+ const summary=el('summary','');summary.append(el('strong',title),el('span',rows.length+'개','meta'));box.append(summary);
+ const types=[...new Set(rows.map(d=>d.fileType))];
+ for(const t of types.sort((a,b)=>Object.values(fileLabels).indexOf(a)-Object.values(fileLabels).indexOf(b))){
+  const area=el('section','','filegroup');area.append(el('h4',t==='기사'?'기사':t+' 파일'));
+  for(const d of rows.filter(d=>d.fileType===t))area.append(fileRow(d,query));box.append(area);
+ }
+ parent.append(box);
+}
 function paint(){
- document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
- get('brief').hidden=!!tab&&tab!=='Weekly'; get('heading').textContent=tab==='사업기획'?'사업기획':tab?'주주사 '+tab:'전체 자료';
- get('gate').hidden=loaded; get('lock').hidden=!loaded;
- const query=get('q').value.trim(), fmt=get('format').value;
- const rows=docs.filter(d=>(!tab||d.category===tab)&&(!fmt||fmt===d.ext)).map(d=>[d,rank(d,query)]).filter(r=>r[1]>=0).sort((a,b)=>b[1]-a[1]||b[0].date.localeCompare(a[0].date)||a[0].title.localeCompare(b[0].title,'ko'));
- get('count').textContent=loaded?(rows.length?'검색 가능한 자료 '+rows.length+'건':'일치하는 자료가 없습니다. 다른 검색어나 분류를 선택해 주세요.'):'';
- get('list').replaceChildren();get('more').hidden=rows.length<=limit;
- for(const [d] of rows.slice(0,limit)){const row=el('article','','row'),info=el('div','','info');row.append(el('span',d.ext,'type'),info);info.append(el('div',d.title,'name'),el('div',[d.category,d.date,d.location].filter(Boolean).join(' · '),'meta'));
- let shown=d.desc;
- if(query){const terms=words(query).flatMap(variants);let snippet=(d.sections||[]).find(x=>terms.some(t=>norm(x).includes(t)));if(snippet){let pos=Math.max(0,...terms.map(t=>snippet.toLowerCase().indexOf(t)));shown=(pos>65?'…':'')+snippet.slice(Math.max(0,pos-60),pos+92);}}
- if(shown)info.append(el('p',shown,'match'));
- const a=el('a',d.packed?'원본 ZIP':d.id?'다운로드':'기사 보기','link');a.href=d.id?'https://chatgpt.com/api/library/files/'+encodeURIComponent(d.id)+'/download':d.url;a.target='_blank';a.rel='noopener noreferrer';row.append(a);get('list').append(row);}
+ document.querySelectorAll('.navTrigger').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
+ get('brief').hidden=!!tab&&tab!=='Weekly';get('heading').textContent=tab?categoryName(tab):'전체 자료';
+ get('gate').hidden=loaded;get('lock').hidden=!loaded;get('facets').hidden=!loaded;
+ const q=get('q').value.trim();
+ const candidates=docs.filter(d=>(!tab||d.category===tab)&&(!subtype||d.kind===subtype));
+ get('subtypes').replaceChildren();
+ if(tab)for(const k of ['',...topics[tab]])get('subtypes').append(button(k||'전체 분류',()=>{subtype=k;month='';paint();},k===subtype));
+ get('formats').replaceChildren();
+ for(const t of ['',...new Set(Object.values(fileLabels))])get('formats').append(button(t||'모든 형식',()=>{format=t;paint();},t===format));
+ const months=[...new Set(candidates.map(d=>d.period.slice(0,7)).filter(Boolean))].sort().reverse();
+ get('monthLabel').hidden=!loaded||!['Weekly','Monthly'].includes(tab);
+ get('month').replaceChildren(new Option('전체 기간',''),...months.map(m=>new Option(m,m)));get('month').value=month;
+ const rows=candidates.filter(d=>(!format||d.fileType===format)&&(!month||d.period.startsWith(month))).map(d=>[d,rank(d,q)]).filter(x=>x[1]>=0)
+ .sort((a,b)=>b[1]-a[1]||b[0].period.localeCompare(a[0].period)||a[0].title.localeCompare(b[0].title,'ko')).map(x=>x[0]);
+ get('count').textContent=loaded?(rows.length?'자료 '+rows.length+'건':'일치하는 자료가 없습니다.'):'';
+ const list=get('list');list.replaceChildren();
+ for(const cat of tab?[tab]:Object.keys(topics)){
+  const catRows=rows.filter(d=>d.category===cat);if(!catRows.length)continue;
+  if(!tab)list.append(el('h3',categoryName(cat),'cat-title'));
+  for(const k of topics[cat]){
+   const files=catRows.filter(d=>d.kind===k);if(!files.length)continue;
+   if(['주간보고','실적','실적 외','통합·구분 미표기'].includes(k)){
+    list.append(el('h3',k,'sub-title'));
+    const dates=[...new Set(files.map(d=>d.period))].sort().reverse();
+    for(const [i,date] of dates.entries()){
+     const batch=files.filter(d=>d.period===date);
+     const label=[cat,k==='주간보고'?'':k,date?date.replaceAll('-','.'):'날짜 미표기'].filter(Boolean).join(' · ');
+     drawGroup(list,label,batch,q,!!q||!!month||!!format||i===0);
+    }
+   }else drawGroup(list,k,files,q,!!tab||!!q||!!format);
+  }
+ }
 }
 async function unlock(raw){
  const key=raw.trim();if(!/^[0-9a-f]{64}$/i.test(key))throw Error('올바른 열람키 파일을 선택해 주세요.');
@@ -35,15 +161,14 @@ async function unlock(raw){
  const stream=new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(stream).json();}
  const manifest=await fetch("/reports/catalog.json",{cache:"no-store"});if(!manifest.ok)throw Error("자료 목록을 읽을 수 없습니다.");const chunks=await manifest.json();
  const [blocks,links]=await Promise.all([Promise.all(chunks.map(part)),part("files.bin")]);const catalog=blocks.flat().map(d=>d.asset===undefined?d:{...d,id:typeof links[d.asset]==='string'?links[d.asset]:links[d.asset]?.id,packed:links[d.asset]?.packed});if(catalog.some(d=>!d.id&&!d.url))throw Error("자료 링크를 불러올 수 없습니다.");
- docs=catalog.map(d=>({...d,nt:norm([d.title,d.category,d.desc,d.location].join(' ')),nb:norm(d.sections.join(' '))}));
+ docs=prepareCatalog(catalog);
  loaded=true;try{sessionStorage.setItem('report-key',key);if(get('remember').checked)localStorage.setItem('report-key',key);}catch{}get('error').textContent='';paint();
 }
-function section(value){tab=value;limit=30;paint();}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>section(b.dataset.tab));
-get('reset').onclick=()=>{get('q').value='';get('format').value='';section('');};
+initNav();
+get('reset').onclick=()=>choose('');
+get('month').onchange=()=>{month=get('month').value;paint();};
+get('q').oninput=paint;
 get('lock').onclick=()=>{sessionStorage.removeItem('report-key');localStorage.removeItem('report-key');docs=[];loaded=false;get('key').value='';paint();};
-get('q').oninput=get('format').onchange=()=>{limit=30;paint();};
-get('more').onclick=()=>{limit+=30;paint();};
 get('key').onchange=async e=>{try{await unlock(await e.target.files[0].text());}catch(err){get('error').textContent=err.message;}};
 async function briefs(){
  try{const r=await fetch('/reports/weekly.json',{cache:'no-store'});if(!r.ok)throw Error();const {reports}=await r.json();

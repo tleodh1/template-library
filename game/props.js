@@ -4,8 +4,8 @@
 (() => {
   "use strict";
   const base = new URL(".", document.currentScript?.src || document.baseURI);
-  const names = ['꿀밤','뿅망치','권투 글러브','고양이 솜방망이','소리 나는 닭','종이 부채','대파 인형','삼선 슬리퍼','스펀지 해머','결재판'];
-  const fallback = ['👊🏻','🔨','🥊','🐾','🐔','🪭','🌱','🩴','🔨','📕'];
+  const names = ['꿀밤','뿅망치','권투 글러브','노크식 볼펜','소리 나는 닭','종이 부채','얼음 던지기','삼선 슬리퍼','서류 뭉치','결재판'];
+  const fallback = ['👊🏻','🔨','🥊','🖊️','🐔','🪭','🧊','🩴','📑','📕'];
   const atlas = names.map(() => new Image());
   const ready = Promise.all(atlas.map((img, i) => new Promise(resolve => {
     img.onload = () => resolve(true);

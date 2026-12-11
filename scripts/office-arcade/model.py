@@ -117,16 +117,13 @@ def build(i):
   for k in range(11):
    x=-.32+k*.062; line('saddle stitching',[(x,-.350,-.703),(x+.028,-.350,-.700)],.006,thread)
  elif i==3:
-  velvet=material('peach short pile','#d79e91',.88,0,.021,220);light=material('cream faux fur','#f6d9c6',.88,0,.018,225);p=material('rose plush pad','#dc9d99',.65,0,.019,210);seam=material('edge stitching','#bd7c76',.82);wood=material('lacquered maple','#bf8563',.4,0,.007,140)
-  lathe('maple shaft',[(-1.62,.098),(-1.58,.128),(-1.43,.133),(.14,.106)],wood)
-  for z in [-1.56,-1.49,-.07]:lathe('rose trim',[(z,.134),(z+.025,.134)],velvet)
-  ell('paw foundation',(0,.00,.56),(.512,.221,.50),light)
-  for j,(x,z,r) in enumerate([(-.407,.77,-.52),(-.187,1.08,-.19),(.136,1.12,.14),(.391,.92,.42)]):
-   ell('rounded paw toe',(x,0,z),(.205,.20,.255),light,(0,r,0))
-   ell('embossed digital pad',(x,-.15,z+.026),(.115,.071,.149),p,(0,r,0))
-  for x,z,a in [(-.15,.533,-.51),(.15,.533,.51),(0,.669,0)]:ell('plush metacarpal pad',(x,-.185,z),(.176,.075,.174),p,(0,a,0))
-  path('edge seam',[(-.40,-.125,.33),(-.26,-.164,.182),(0,-.16,.125),(.29,-.15,.195),(.40,-.12,.302)],.009,velvet)
-  torus('leather hanging thong',(0,0,-1.69),.121,.020,seam,(pi/2,0,0))
+  resin=material('petrol lacquer','#215b75',.22,.18);metal=material('brushed nickel','#c5ced2',.2,.8);rub=material('graphite grip','#353b44',.7)
+  lathe('roller body',[(-1.24,.055),(-1.20,.095),(-1,.112),(.86,.109),(.94,.087)],resin)
+  lathe('rubber grip',[(-1.19,.103),(-1.12,.115),(-.55,.118),(-.49,.106)],rub)
+  for j in range(8):torus('fine grip ridge',(0,0,-1.1+j*.073),.114,.004,rub)
+  lathe('retracted nose',[(-1.43,.025),(-1.42,.043),(-1.18,.102)],metal)
+  lathe('silver ferrule',[(.82,.112),(.95,.112)],metal);lathe('push button',[(.95,.074),(1.10,.077),(1.13,.069)],resin)
+  path('steel pocket clip',[(.025,-.07,.89),(.03,-.17,.87),(.03,-.17,.50),(.03,-.132,.35)],.024,metal)
  elif i==4:
   yellow=material('soft ochre latex','#ead059',.49,0,.012,130);w=material('amber wing','#ddb447',.5,0,.010,150);beak=material('red orange rubber','#cd6934',.49,0,.008,160);comb=material('red wattle','#af4a3a',.50,0,.008,160);inside=material('beak inner','#5e3f35',.6);white=material('off-white eye','#fff3cb',.4);black=material('pupil','#2f3030',.28)
   ell('chicken belly',(0,0,-.15),(.35,.304,.57),yellow,(0,.06,0))
@@ -162,14 +159,12 @@ def build(i):
   ell('brass pin',(0,-.121,pivot+.032),(.082,.035,.076),gold)
   torus('tassel ring',(0,0,pivot-.095),.058,.011,gold,(pi/2,0,0))
  elif i==6:
-  stalk=material('fleece allium','#c9df92',.91,0,.018,165,[(0,'#e5ddc2'),(.59,'#e4e5c5'),(.81,'#c9dd92'),(1,'#78a655')]);leaf=material('green minky leaf','#63924e',.88,0,.023,240,[(0,'#9bbb70'),(.5,'#659656'),(1,'#487848')]);leaf2=material('sunlit green fleece','#77a960',.89,0,.019,203);thread=material('vegetable stitched edging','#bdd198',.94);root=material('cotton rootlet','#c3aa7e',.9)
-  tube('plush leek shaft',[(.00,0,-1.53),(0,0,-1.48),(.005,0,-1.25),(.015,.008,-.72),(.04,.02,-.22),(.08,.01,.21),(.11,.03,.52)],[.097,.166,.171,.158,.151,.171,.13],stalk,32)
-  tube('primary flat leaf',[(.065,.007,.16),(.07,.014,.285),(.046,.083,.58),(-.005,.114,.97),(-.085,.112,1.44),(-.087,.10,1.56)],[.145,.170,.171,.155,.121,.061],leaf,26,(1,.60))
-  tube('right blade',[(.087,-.02,.17),(.144,-.04,.326),(.261,-.043,.57),(.41,-.027,.86),(.476,-.023,1.13),(.51,-.015,1.24)],[.105,.148,.154,.149,.114,.075],leaf2,26,(1,.61))
-  tube('left blade',[(.021,.032,.18),(-.048,.028,.36),(-.18,.018,.54),(-.25,.034,.782),(-.329,.034,.98),(-.32,.02,1.085)],[.103,.13,.128,.118,.089,.045],leaf,26,(1,.69))
-  path('fleece hem',[(-.103,-.081,-1.4),(-.133,-.073,-.71),(-.1,-.079,-.14),(-.10,-.068,.235)],.008,thread)
-  for j in range(7):
-   a=j*pi*2/7;x=.071*cos(a);y=.071*sin(a);path('short yarn root',[(x,y,-1.49),(x+.014,y,-1.56),(x*1.1+.012*sin(j),y,-1.581-.017*(j%3))],.012,root)
+  ice=material('glacier blue ice','#8ed4e9',.16);bs=ice.node_tree.nodes.get('Principled BSDF');bs.inputs['Transmission Weight'].default_value=.53;bs.inputs['IOR'].default_value=1.31
+  rounded('softened ice cube',(0,0,0),(.51,.48,.52),.12,ice)
+  frost=material('air pockets','#d6f5ff',.29);rr=random.Random(53)
+  for n in range(24):
+   x,y,z=[rr.uniform(-.38,.38) for k in range(3)];r=rr.uniform(.011,.050);ell('air bubble',(x,y,z),(r,r*.8,r*1.3),frost)
+  for j in range(3):line('trapped ice vein',[(-.14,-.39,.11),(-.07+j*.06,-.39,.03),(-.10+j*.09,-.35,-.09)],.008,frost)
  elif i==7:
   base=material('black EVA outsole','#282d2e',.66,0,.011,200);foot=material('moulded footbed','#393d3c',.8,0,.013,200);upper=material('matte rubber vamp','#272a29',.51,0,.014,215);ivory=material('off white bands','#ecebe3',.50,0,.008,200);rim=material('black edging','#202321',.48)
   right=[(.0,-1.36),(.23,-1.31),(.344,-1.18),(.377,-.94),(.369,-.73),(.368,-.50),(.383,-.29),(.436,-.04),(.49,.27),(.502,.62),(.474,.92),(.398,1.11),(.249,1.21),(.066,1.249),(.0,1.25)]
@@ -197,17 +192,12 @@ def build(i):
   for j in range(12):
    z=-1.14+j*.18; stick('outsole tread',(-.20,.141,z),(.22,.145,z+.06),.017,.017,base)
  elif i==8:
-  foam=material('open cell azure EVA','#488b9d',.82,0,.027,135);head=material('dust blue foam','#80bdc6',.78,0,.03,150);cream=material('butter foam','#ebc16b',.80,0,.021,165);shaft=material('thermoplastic tube','#5896a4',.43,0,.007,160);grip=material('moulded grip','#356872',.65,0,.016,128)
-  lathe('foam mallet handle',[(-1.51,.112),(-1.49,.135),(-1.39,.145),(-.70,.133),(-.60,.111),(.49,.095),(.731,.125)],shaft)
-  lathe('elastic grip',[(-1.49,.134),(-1.46,.151),(-.81,.143),(-.77,.126)],grip)
-  for k in range(6):
-   z=-1.36+k*.087;lathe('handle grooves',[(z,.15),(z+.018,.151),(z+.025,.146)],shaft)
-  lathe('block mallet head',[(-.823,.35),(-.78,.4),(-.68,.42),(.67,.42),(.76,.4),(.80,.35)],head,(0,0,.718),(1,0,0))
-  for s in [-1,1]:
-   lathe('impact end cap',[(.68,.414),(.703,.446),(.756,.460),(.895,.463),(.949,.441),(.961,.404)],cream,(0,0,.718),(s,0,0))
-   lathe('band deboss',[(.544,.418),(.554,.428),(.575,.429),(.583,.419)],foam,(0,0,.718),(s,0,0))
-  for j in range(4):rounded('debossed lines',(-.244+j*.113,-.421,.715),(.018,.005,.071),.006,foam)
-
+  pages=[material('sheet tone '+str(k),col,.84) for k,col in enumerate(('#f9f7eb','#d8e1dd','#e8ece5'))];ink=material('printed ink','#495f70',.74);blue=material('teal print','#277e82',.74)
+  for k in range(12):rounded('offset sheet',((k%3-1)*.016,-k*.009,((k*7)%5-2)*.009),(.66,.008,.88),.007,pages[k%3])
+  y=-.116;rounded('header rule',(-.15,y,.54),(.32,.003,.027),.002,blue)
+  for k in range(9):rounded('printed line',(-.05-(k%3)*.04,y,.38-k*.093),(.43-(k%3)*.04,.003,.007),.002,ink)
+  clip=material('silver paperclip','#acb9be',.23,.9)
+  path('bent wire clip',[(-.52,y-.01,.60),(-.52,y-.018,.84),(-.47,y-.018,.90),(-.42,y-.018,.84),(-.42,y-.018,.63),(-.46,y-.018,.58),(-.49,y-.018,.62),(-.49,y-.018,.80)],.012,clip)
  elif i==9:
   ox=material('oxblood executive grain leather','#652d31',.43,0,.010,212)
   spine=material('bound burgundy leather','#51292d',.45,0,.011,213)
@@ -268,7 +258,7 @@ def render(i):
  def light(name,loc,power,radius,color):
   d=bpy.data.lights.new(name,'AREA');d.energy=power;d.shape='DISK';d.size=radius;d.color=color;o=bpy.data.objects.new(name,d);bpy.context.collection.objects.link(o);o.location=loc;aim(o,mid)
  light('large warmbox',(-3.7,-4.2,5.4),460,4.5,(1,.92,.83));light('cool fill',(3,-3,2),195,3.0,(.78,.90,1));light('rim',(1.4,2.6,4.1),480,3.2,(1,.91,.73));light('bounce',(0,-3,-2),64,3,(1,.87,.78))
- scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=64 if i==9 else 18;scene.cycles.use_denoising=False;scene.cycles.max_bounces=3
+ scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=64 if i in (6,9) else 18;scene.cycles.use_denoising=False;scene.cycles.max_bounces=3
  scene.render.threads_mode='FIXED';scene.render.threads=6
  scene.world=bpy.data.worlds.new('studio world');scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.33,.34,.36,1);scene.world.node_tree.nodes['Background'].inputs[1].default_value=.45
  scene.render.resolution_x=390;scene.render.resolution_y=390;scene.render.resolution_percentage=100;scene.render.film_transparent=True;scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGBA';scene.view_settings.view_transform='AgX';scene.view_settings.look='AgX - Medium High Contrast'
@@ -277,9 +267,9 @@ def render(i):
  cam.ortho_scale=max(maxz-minz,max(v.x for v in pts)-min(v.x for v in pts))*1.12
  for k,ang in enumerate([-35,-20,-5,10,25]):
   # hammer bell and sole thickness shown clearly in neutral
-  offset=20 if i in (1,7,8) else 6
+  offset=38 if i==6 else 20 if i in (1,7,8) else 6
   a=(ang+offset)*pi/180
-  pitch=(13 if i!=7 else 11)*pi/180
+  pitch=(24 if i==6 else 13 if i!=7 else 11)*pi/180
   ob.location=(8*sin(a)*cos(pitch),-8*cos(a)*cos(pitch),mid[2]+8*sin(pitch));aim(ob,mid)
   scene.render.filepath=os.path.join(out,f'{i}_{k}.png');bpy.ops.render.render(write_still=True)
  print("Completed prop",i,flush=True)

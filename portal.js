@@ -17,10 +17,12 @@ const topics = {
  Monthly: ['실적', '실적 외', '통합·구분 미표기', '양식·근거자료', '원본 ZIP'],
  사업기획: ['타운홀미팅', '내부 워크숍', '스톤 워크숍', 'C-Level 워크숍', '사업계획', 'IR', '시장지표·전망']
 };
-const fileLabels = {PPTX:'PPT', PPT:'PPT', PDF:'PDF', XLSX:'엑셀', XLS:'엑셀', ZIP:'ZIP', 기사:'기사'};
-const categoryName = k => k === '사업기획' ? k : '주주사 '+k;
+topics['조직문화']=['대상자','운영결과','인력현황'];
+const fileLabels = {DOCX:'워드',WEBP:'이미지',PPTX:'PPT', PPT:'PPT', PDF:'PDF', XLSX:'엑셀', XLS:'엑셀', ZIP:'ZIP', 기사:'기사'};
+const categoryName = k => ['사업기획','조직문화'].includes(k) ? k : '주주사 '+k;
 let subtype='', format='', month='';
 function classify(d){
+ if(d.category==='조직문화')return d.sub;
  const n=norm(d.title);
  if(d.category==='Weekly')return d.ext==='기사'?'동향 기사':/양식/.test(n)?'작성 양식':'주간보고';
  if(d.category==='Monthly'){
@@ -50,7 +52,7 @@ function describe(d){
  d.kind=classify(d);d.fileType=fileLabels[d.ext]||d.ext;
  const cover=coverDate(d);
  d.period=cover||d.date||'';
- d.basis=cover?'표지 보고일':d.period.length===10?'자료 기준일':d.period?'자료 월':'';
+ d.basis=d.category==='조직문화'&&d.period.length===4?'자료 연도':cover?'표지 보고일':d.period.length===10?'자료 기준일':d.period?'자료 월':'';
  d.nt=norm([d.title,d.category,d.desc,d.location,d.kind,d.fileType,d.date,d.period].join(' '));
  d.nb=norm(d.sections.join(' '));
  return d;
@@ -93,7 +95,7 @@ function initNav(){
   wrap.onpointerenter=e=>{if(e.pointerType==='mouse')open();};
   wrap.onpointerleave=e=>{if(e.pointerType==='mouse'&&!wrap.contains(document.activeElement))closeMenus();};
   wrap.onfocusout=e=>{if(!wrap.contains(e.relatedTarget))closeMenus();};
-  pop.append(button(categoryName(cat)+' 전체',()=>choose(cat)),...kinds.map(k=>button(k,()=>{choose(cat,k);get('heading').scrollIntoView({block:'start'});})));
+  pop.append(button(categoryName(cat)+' 전체',()=>choose(cat)),...kinds.map(k=>button(cat==='조직문화'&&k!=='인력현황'?'오픈토크런치 · '+k:k,()=>{choose(cat,k);get('heading').scrollIntoView({block:'start'});})));
   wrap.append(trigger,pop);get('nav').append(wrap);
  }
  document.addEventListener('click',e=>{if(!get('nav').contains(e.target))closeMenus();});
@@ -106,7 +108,7 @@ function fileRow(d,query){
  if(query){const terms=words(query).flatMap(variants);const snippet=d.sections.find(s=>terms.some(t=>norm(s).includes(t)));if(snippet){const at=Math.max(0,...terms.map(t=>snippet.toLowerCase().indexOf(t)));info.append(el('p',(at>64?'…':'')+snippet.slice(Math.max(0,at-60),at+90),'match'));}}
  const a=el('a',d.packed?'원본 ZIP':d.id?'다운로드':'기사 보기','link');
  a.href=d.id?'https://chatgpt.com/api/library/files/'+encodeURIComponent(d.id)+'/download':d.url;
- a.target='_blank';a.rel='noopener noreferrer';const titleLink=a.cloneNode(false);titleLink.className='file-title';titleLink.textContent=d.title;info.firstChild.replaceChildren(titleLink);row.append(a);return row;
+ a.target='_blank';a.rel='noopener noreferrer';const titleLink=a.cloneNode(false);titleLink.className='file-title';titleLink.textContent=d.title;if(d.category==='조직문화'){Culture.attach(a,d);Culture.attach(titleLink,d);if(!d.parts){const owner=el('a','보관함에서 열기','clink');owner.href='https://chatgpt.com/library?file_id='+encodeURIComponent(d.id)+'&account_id=personal';owner.target='_blank';owner.rel='noopener noreferrer';info.append(owner)}}info.firstChild.replaceChildren(titleLink);row.append(a);return row;
 }
 function drawGroup(parent,title,rows,query,expanded){
  const box=el('details','','folder');box.open=expanded;
@@ -129,11 +131,12 @@ function paint(){
  get('formats').replaceChildren();
  for(const t of ['',...new Set(Object.values(fileLabels))])get('formats').append(button(t||'모든 형식',()=>{format=t;paint();},t===format));
  const months=[...new Set(candidates.map(d=>d.period.slice(0,7)).filter(Boolean))].sort().reverse();
- get('monthLabel').hidden=!loaded||!['Weekly','Monthly'].includes(tab);
- get('month').replaceChildren(new Option('전체 기간',''),...months.map(m=>new Option(m,m)));get('month').value=month;
+ get('monthLabel').hidden=!loaded||!['Weekly','Monthly','조직문화'].includes(tab);
+ get('month').replaceChildren(new Option('전체 기간',''),...months.filter(m=>m.length===7).map(m=>new Option(m,m)));get('month').value=month;
  const rows=candidates.filter(d=>(!format||d.fileType===format)&&(!month||d.period.startsWith(month))).map(d=>[d,rank(d,q)]).filter(x=>x[1]>=0)
  .sort((a,b)=>b[1]-a[1]||b[0].period.localeCompare(a[0].period)||a[0].title.localeCompare(b[0].title,'ko')).map(x=>x[0]);
  get('count').textContent=loaded?(rows.length?'자료 '+rows.length+'건':'일치하는 자료가 없습니다.'):'';
+ Culture.render(get('culture'),loaded&&tab==='조직문화',subtype,month,q,format);
  const list=get('list');list.replaceChildren();
  for(const cat of tab?[tab]:Object.keys(topics)){
   const catRows=rows.filter(d=>d.category===cat);if(!catRows.length)continue;
@@ -154,21 +157,21 @@ function paint(){
 }
 async function unlock(raw){
  const key=raw.trim();if(!/^[0-9a-f]{64}$/i.test(key))throw Error('올바른 열람키 파일을 선택해 주세요.');
- const bytes=Uint8Array.from(key.match(/../g),x=>parseInt(x,16)), cryptoKey=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
+ const bytes=Uint8Array.from(key.match(/../g),x=>parseInt(x,16)), cryptoKey=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt','encrypt']);
  async function part(name){const response=await fetch('/reports/'+name,{cache:'no-store'});if(!response.ok)throw Error('자료 목록을 불러올 수 없습니다.');
  const buffer=new Uint8Array(await response.arrayBuffer());let plain;
  try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:buffer.slice(0,12)},cryptoKey,buffer.slice(12));}catch{throw Error('열람키가 이 자료실과 일치하지 않습니다.');}
  const stream=new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(stream).json();}
  const manifest=await fetch("/reports/catalog.json",{cache:"no-store"});if(!manifest.ok)throw Error("자료 목록을 읽을 수 없습니다.");const chunks=await manifest.json();
  const [blocks,links]=await Promise.all([Promise.all(chunks.map(part)),part("files.bin")]);const catalog=blocks.flat().map(d=>d.asset===undefined?d:{...d,id:typeof links[d.asset]==='string'?links[d.asset]:links[d.asset]?.id,packed:links[d.asset]?.packed});if(catalog.some(d=>!d.id&&!d.url))throw Error("자료 링크를 불러올 수 없습니다.");
- docs=prepareCatalog(catalog);
+ const cultureData=await part("culture.bin");await Culture.open(cultureData,cryptoKey);docs=prepareCatalog([...catalog,...cultureData.docs]);
  loaded=true;try{sessionStorage.setItem('report-key',key);if(get('remember').checked)localStorage.setItem('report-key',key);}catch{}get('error').textContent='';paint();
 }
 initNav();
 get('reset').onclick=()=>choose('');
 get('month').onchange=()=>{month=get('month').value;paint();};
 get('q').oninput=paint;
-get('lock').onclick=()=>{sessionStorage.removeItem('report-key');localStorage.removeItem('report-key');docs=[];loaded=false;get('key').value='';paint();};
+get('lock').onclick=()=>{sessionStorage.removeItem('report-key');localStorage.removeItem('report-key');Culture.lock();docs=[];loaded=false;get('key').value='';paint();};
 get('key').onchange=async e=>{try{await unlock(await e.target.files[0].text());}catch(err){get('error').textContent=err.message;}};
 async function briefs(){
  try{const r=await fetch('/reports/weekly.json',{cache:'no-store'});if(!r.ok)throw Error();const {reports}=await r.json();

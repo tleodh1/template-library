@@ -90,10 +90,11 @@ function deepCulture(){
 }
 function choose(category, kind=''){
  if(category==='조직문화')Culture.route('compare',kind,0);
- if(location.hash.startsWith('#culture'))history.replaceState(null,'',location.pathname+location.search);
+ if(location.hash.startsWith('#culture')||location.hash==='#office-game')history.replaceState(null,'',location.pathname+location.search);
  tab=category;subtype=kind;month='';format='';get('q').value='';closeMenus();paint();
 }
 function initNav(){
+ get('nav-game').addEventListener('click',closeMenus);
  for(const [cat,kinds] of Object.entries(topics)){
   const wrap=el('div','','navgroup'),pop=el('div','','pop'),trigger=el('button',categoryName(cat),'navTrigger');
   trigger.dataset.tab=cat;trigger.setAttribute('aria-expanded','false');pop.hidden=true;
@@ -103,7 +104,7 @@ function initNav(){
   wrap.onpointerleave=e=>{if(e.pointerType==='mouse'&&!wrap.contains(document.activeElement))closeMenus();};
   wrap.onfocusout=e=>{if(!wrap.contains(e.relatedTarget))closeMenus();};
   pop.append(button(categoryName(cat)+' 전체',()=>choose(cat)),...kinds.map(k=>button(cat==='조직문화'&&k!=='인력현황'?'오픈토크런치 · '+k:k,()=>{choose(cat,k);get('heading').scrollIntoView({block:'start'});})));
-  wrap.append(trigger,pop);get('nav').append(wrap);
+  wrap.append(trigger,pop);get('nav').insertBefore(wrap,get('nav-game'));
  }
  document.addEventListener('click',e=>{if(!get('nav').contains(e.target))closeMenus();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=document.querySelector('.navTrigger[aria-expanded="true"]');closeMenus();if(b)b.focus();}});

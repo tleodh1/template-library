@@ -17,3 +17,5 @@ dialog#office-game:not([open]){display:none}
 dialog#office-game[open]{position:fixed;inset:0;margin:auto;padding:0;width:min(1080px,95vw);height:fit-content;max-height:92vh;max-height:92dvh;min-height:0;overflow:auto;overscroll-behavior:contain;border:1px solid #465457;color:#f4f3eb;background:#192023}
 dialog#office-game::backdrop{background:rgba(15,24,29,.72)}
 .arcade-topbar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;background:#202a2e;padding:7px 16px;border-bottom:1px solid #435054;font-size:13px;font-weight:650}.arcade-topbar button{background:#283338;border:1px solid #647376;color:white;padding:5px 12px;border-radius:7px}body.arcade-open{overflow:hidden}
+
+.jeonse-box{padding:18px;border:1px solid #c5d9e0;border-radius:12px;background:#fff;margin-bottom:12px}.weekly .jeonse-box h3{font-size:21px;color:#183e48;margin:0 0 3px}.jeonse-box small{font-size:12px;color:#516475}.jeonse-line{padding-top:10px;margin-top:9px;border-top:1px solid #e1e9ea}.weekly .jeonse-line p{margin:3px 0;color:#263948;line-height:1.55}.jeonse-line strong{color:#145569}.jeonse-line a{font-size:13px}

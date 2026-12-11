@@ -5,19 +5,21 @@ const WeeklyPpt=(()=>{
  const kids=(e,local)=>Array.from(e.children).filter(x=>x.namespaceURI===A&&x.localName===local);
  const descendants=(e,local)=>Array.from(e.getElementsByTagNameNS(A,local));
  const trim=s=>String(s||'').replace(/\s+/g,'');
- function rowsOf(report){return groups.map(group=>{const x=report.items.find(i=>trim(i.category)===group);if(!x||!Array.isArray(x.slideLines)||x.slideLines.length<1||x.slideLines.length>3||x.slideLines.some(line=>typeof line!=='string'||!line.trim()||line.length>58))throw Error('이 회차의 PPT용 문안을 확인하고 있습니다.');return {group,lines:x.slideLines,url:/^https:\/\//.test(x.url||'')?x.url:null}})}
+ function rowsOf(report){return groups.map(group=>{const x=report.items.find(i=>trim(i.category)===group);if(!x||!Array.isArray(x.slideLines)||x.slideLines.length<1||x.slideLines.length>3||x.slideLines.some(line=>typeof line!=='string'||!line.trim()||line.length>58))throw Error('이 회차의 PPT용 문안을 확인하고 있습니다.');return {group,lines:x.slideLines,urls:Array.isArray(x.slideUrls)?x.slideUrls:[],url:/^https:\/\//.test(x.url||'')?x.url:null}})}
  function parse(xml){const d=new DOMParser().parseFromString(xml,'application/xml');if(d.getElementsByTagName('parsererror').length)throw Error('양식 XML을 열지 못했습니다.');return d}
  async function build(input,report){
   const rows=rowsOf(report),zip=await JSZip.loadAsync(input),path='ppt/slides/slide2.xml',relPath='ppt/slides/_rels/slide2.xml.rels';
   const doc=parse(await zip.file(path).async('string')),rels=parse(await zip.file(relPath).async('string'));
   const t=descendants(doc,'tbl').find(t=>trim(kids(kids(t,'tr')[0],'tc')[0].textContent)==='부동산시장및정책동향');if(!t)throw Error('양식에서 시장동향 표를 찾을 수 없습니다.');
-  for(const {group,lines,url} of rows){
+  for(const {group,lines,url,urls} of rows){
    const tr=kids(t,'tr').find(r=>trim(kids(r,'tc')[0].textContent)===group);if(!tr)throw Error('양식의 분류가 다릅니다.');
    const body=kids(kids(tr,'tc')[1],'txBody')[0],paragraphs=kids(body,'p');const samples=paragraphs.map(p=>p.cloneNode(true));for(const p of paragraphs)p.remove();
-   let id='MarketSource'+groups.indexOf(group);if(url){while(Array.from(rels.documentElement.children).some(r=>r.getAttribute('Id')===id))id+='x';const n=rels.createElementNS(PKG,'Relationship');n.setAttribute('Id',id);n.setAttribute('Type',R+'/hyperlink');n.setAttribute('Target',url);n.setAttribute('TargetMode','External');rels.documentElement.append(n)}
-   lines.forEach((line,i)=>{const p=samples[Math.min(i,samples.length-1)].cloneNode(true),sample=kids(p,'r')[0],run=sample?sample.cloneNode(true):doc.createElementNS(A,'a:r');for(const child of Array.from(p.children))if(child.localName!=='pPr'&&child.localName!=='endParaRPr')child.remove();
+   const ids=new Map();
+   lines.forEach((line,i)=>{const target=urls[i]||(i===lines.length-1?url:null);let id=null;
+    if(/^https:\/\//.test(target||'')){id=ids.get(target);if(!id){id='MarketSource'+groups.indexOf(group)+'_'+i;while(Array.from(rels.documentElement.children).some(r=>r.getAttribute('Id')===id))id+='x';const n=rels.createElementNS(PKG,'Relationship');n.setAttribute('Id',id);n.setAttribute('Type',R+'/hyperlink');n.setAttribute('Target',target);n.setAttribute('TargetMode','External');rels.documentElement.append(n);ids.set(target,id);}}
+    const p=samples[Math.min(i,samples.length-1)].cloneNode(true),sample=kids(p,'r')[0],run=sample?sample.cloneNode(true):doc.createElementNS(A,'a:r');for(const child of Array.from(p.children))if(child.localName!=='pPr'&&child.localName!=='endParaRPr')child.remove();
     for(const h of descendants(run,'hlinkClick'))h.remove();let text=kids(run,'t')[0];if(!text){text=doc.createElementNS(A,'a:t');run.append(text)}text.textContent=line;
-    if(url&&i===lines.length-1){let prop=kids(run,'rPr')[0];if(!prop){prop=doc.createElementNS(A,'a:rPr');run.insertBefore(prop,text)}const h=doc.createElementNS(A,'a:hlinkClick');h.setAttributeNS(R,'r:id',id);prop.append(h)}
+    if(id){let prop=kids(run,'rPr')[0];if(!prop){prop=doc.createElementNS(A,'a:rPr');run.insertBefore(prop,text)}const h=doc.createElementNS(A,'a:hlinkClick');h.setAttributeNS(R,'r:id',id);prop.append(h)}
     p.insertBefore(run,kids(p,'endParaRPr')[0]||null);body.append(p)});
   }
   const sp=Array.from(doc.getElementsByTagNameNS('http://schemas.openxmlformats.org/presentationml/2006/main','sp')).find(e=>/^출처\s*[:：]/.test(e.textContent.trim()));

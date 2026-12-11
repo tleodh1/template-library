@@ -20,22 +20,27 @@
           "category": "대출시장",
           "text": "11월 은행권 전세자금대출 잔액은 전월보다 6,000억원 줄어 15개월 연속 감소했다. 집단대출이 늘면서 전체 주택담보대출 잔액은 3.6조원 증가했다.",
           "source": "한국은행 · 2026년 11월 금융시장 동향",
-          "url": "https://www.bok.or.kr/portal/bbs/P0002017/view.do?nttId=11067640&menuNo=200365",
+          "url": "https://www.bok.or.kr/portal/bbs/P0002017/view.do?depth=200365&menuNo=200365&nttId=11067640&programType=newsData&relate=Y",
           "slideLines": [
-            "11월 은행 전세자금대출 0.6조원 감소",
-            "15개월 연속 감소. 집단대출 증가로 전체 주담대는 3.6조원 증가",
-            "한국은행 금융시장 동향 · 11월 말 기준, 12/10 발표"
+            "11월 은행 전세자금대출 잔액 0.6조원 감소(15개월 연속)",
+            "월별 감소폭 9월 0.9조원 → 10월 0.8조원 → 11월 0.6조원",
+            "전체 주담대는 집단대출 영향으로 3.6조원 증가 (한은, 12/10)"
           ]
         },
         {
           "category": "임대차시장",
-          "text": "12월 7일 기준 서울 아파트 전세가격은 전주 대비 0.10% 상승했다. 전주 상승률 0.09%보다 0.01%p 확대됐다. 전국 전세가격도 전주 대비 0.07% 올랐다.",
+          "text": "12월 7일 기준 서울 아파트 전세가격은 전주 대비 0.10% 상승했다. 전주 상승률 0.09%보다 0.01%p 확대됐다. 전국 전세가격도 전주 대비 0.07% 올랐다. 수도권 전셋값은 0.12% 상승했다.",
           "url": "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?mi=9565&nttSn=118699",
           "source": "한국부동산원 · 12월 1주 주간아파트가격동향",
           "slideLines": [
-            "서울 아파트 전셋값 상승폭 확대",
-            "주간 +0.09% → +0.10%. 전국 전셋값은 전주 대비 +0.07%",
-            "한국부동산원 · 12/7 기준, 12/10 발표"
+            "12/7 아파트 전셋값 전주비 서울 +0.10%, 수도권 +0.12%",
+            "전국 +0.07%, 서울 매매는 −0.05% (부동산원, 12/10)",
+            "전국 아파트 전세거래 9월 3.3만 → 10월 3.9만 호 (한은, 12/10)"
+          ],
+          "slideUrls": [
+            "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?mi=9565&nttSn=118699",
+            "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?mi=9565&nttSn=118699",
+            "https://www.bok.or.kr/portal/bbs/P0002017/view.do?depth=200365&menuNo=200365&nttId=11067640&programType=newsData&relate=Y"
           ]
         },
         {
@@ -51,7 +56,27 @@
         }
       ],
       "reportDate": "2026-12-14",
-      "stage": "preview"
+      "stage": "preview",
+      "jeonse": [
+        {
+          "label": "전세가격",
+          "text": "12월 7일 기준 아파트 전세가격은 전주 대비 전국 0.07%, 수도권 0.12%, 서울 0.10% 상승했다. 같은 주 서울 매매가격은 0.05% 하락했다.",
+          "source": "한국부동산원 · 12월 10일 발표",
+          "url": "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?mi=9565&nttSn=118699"
+        },
+        {
+          "label": "전세 거래량",
+          "text": "전국 아파트 전세 거래량은 9월 3.3만 호에서 10월 3.9만 호로 늘었다. 12월 9일 조회한 계약일 기준 집계로 해제 건은 제외하며, 이 자료에는 11월 수치가 없다.",
+          "source": "한국은행 · 12월 10일 발표, 국토교통부 거래자료",
+          "url": "https://www.bok.or.kr/portal/bbs/P0002017/view.do?depth=200365&menuNo=200365&nttId=11067640&programType=newsData&relate=Y"
+        },
+        {
+          "label": "전세자금대출",
+          "text": "11월 은행 전세자금대출 잔액은 전월보다 0.6조 원 줄어 15개월 연속 감소했다. 월별 감소폭은 9월 0.9조 원, 10월 0.8조 원, 11월 0.6조 원으로 축소됐다.",
+          "source": "한국은행 · 12월 10일 발표",
+          "url": "https://www.bok.or.kr/portal/bbs/P0002017/view.do?depth=200365&menuNo=200365&nttId=11067640&programType=newsData&relate=Y"
+        }
+      ]
     }
   ]
 }

@@ -188,11 +188,17 @@ get('month').onchange=()=>{month=get('month').value;paint();};
 get('q').oninput=paint;
 get('lock').onclick=()=>{sessionStorage.removeItem('report-key');localStorage.removeItem('report-key');Culture.lock();WeeklyPpt.lock();docs=[];loaded=false;get('key').value='';paint();};
 get('key').onchange=async e=>{try{await unlock(await e.target.files[0].text());}catch(err){get('error').textContent=err.message;}};
+function jeonseBox(b){
+ const box=el('section','','jeonse-box');box.setAttribute('aria-label','전세시장 동향');box.append(el('h3','전세시장 동향'),el('small',b.title+' · '+b.period));
+ const fields=['전세가격','전세 거래량','전세자금대출'];
+ for(const label of fields){const x=(Array.isArray(b.jeonse)?b.jeonse:[]).find(i=>i.label===label);
+ const row=el('div','','jeonse-line');row.append(el('strong',label),el('p',x?.text||'이번 회차에 확인된 신규 자료 없음'));
+ if(x?.source&&/^https:\/\//.test(x.url||'')){const a=el('a',x.source);a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';row.append(a);}box.append(row);}return box;}
 async function briefs(){
  try{const r=await fetch('/reports/weekly.json',{cache:'no-store'});if(!r.ok)throw Error();const {reports}=await r.json();
  const finalDates=new Set(reports.filter(x=>x.stage!=='preview').map(x=>x.reportDate||x.date));
  const visible=reports.filter(x=>x.stage!=='preview'||!finalDates.has(x.reportDate)).sort((a,b)=>(b.reportDate||b.date).localeCompare(a.reportDate||a.date)||b.date.localeCompare(a.date));get('issues').replaceChildren();
- for(const [i,b] of visible.entries()){const details=el('details','');details.open=i===0;details.append(el('summary',b.title),el('p',b.period));if(b.items&&['정부정책','대출시장','임대차시장','매매시장'].every(c=>b.items.some(x=>x.category.replace(/\s/g,'')===c&&Array.isArray(x.slideLines)))){const dl=button((b.stage==='preview'?'사전본':'이번 회차')+' Weekly PPT 다운로드',()=>WeeklyPpt.action(b));dl.className='weekly-dl';details.append(dl)}
+ for(const [i,b] of visible.entries()){const details=el('details','');details.open=i===0;details.append(el('summary',b.title),el('p',b.period));if(i===0)get('issues').append(jeonseBox(b));else if(b.jeonse)details.append(jeonseBox(b));if(b.items&&['정부정책','대출시장','임대차시장','매매시장'].every(c=>b.items.some(x=>x.category.replace(/\s/g,'')===c&&Array.isArray(x.slideLines)))){const dl=button((b.stage==='preview'?'사전본':'이번 회차')+' Weekly PPT 다운로드',()=>WeeklyPpt.action(b));dl.className='weekly-dl';details.append(dl)}
  for(const item of b.items){details.append(el('strong',item.category),el('p',item.text));if(/^https?:\/\//.test(item.url)){const a=el('a',item.source);a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';details.append(a);}}get('issues').append(details);}
  }catch{get('issues').textContent='주간 브리핑을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';}
 }

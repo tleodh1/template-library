@@ -90,7 +90,7 @@ function deepCulture(){
 }
 function choose(category, kind=''){
  if(category==='조직문화')Culture.route('compare',kind,0);
- if(location.hash.startsWith('#culture')||location.hash==='#office-game')history.replaceState(null,'',location.pathname+location.search);
+ if(location.hash==='#disclosure'||location.hash.startsWith('#culture')||location.hash==='#office-game')history.replaceState(null,'',location.pathname+location.search);
  tab=category;subtype=kind;month='';format='';get('q').value='';closeMenus();paint();
 }
 function initNav(){
@@ -105,6 +105,7 @@ function initNav(){
   wrap.onfocusout=e=>{if(!wrap.contains(e.relatedTarget))closeMenus();};
   pop.append(button(categoryName(cat)+' 전체',()=>choose(cat)),...kinds.map(k=>button(cat==='조직문화'&&k!=='인력현황'?'오픈토크런치 · '+k:k,()=>{choose(cat,k);get('heading').scrollIntoView({block:'start'});})));
   wrap.append(trigger,pop);get('nav').insertBefore(wrap,get('nav-game'));
+  if(cat==='사업기획'){const b=el('button','공시','navTrigger');b.type='button';b.dataset.tab='공시';b.onclick=()=>{closeMenus();if(location.hash!=='#disclosure')location.hash='disclosure';else paint()};get('nav').insertBefore(b,get('nav-game'));}
  }
  document.addEventListener('click',e=>{if(!get('nav').contains(e.target))closeMenus();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=document.querySelector('.navTrigger[aria-expanded="true"]');closeMenus();if(b)b.focus();}});
@@ -129,6 +130,8 @@ function drawGroup(parent,title,rows,query,expanded){
  parent.append(box);
 }
 function paint(){
+ const disclosure=location.hash==='#disclosure';get('disclosure').hidden=!disclosure;document.body.classList.toggle('disclosure-open',disclosure);
+ if(disclosure){Disclosure.show();document.querySelectorAll('.navTrigger').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab==='공시')));return;}
  document.querySelectorAll('.navTrigger').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
  get('brief').hidden=!!tab&&tab!=='Weekly';get('heading').textContent=tab?categoryName(tab):'전체 자료';
  get('gate').hidden=loaded;get('lock').hidden=!loaded;get('facets').hidden=!loaded;
@@ -202,4 +205,4 @@ async function briefs(){
  for(const item of b.items){details.append(el('strong',item.category),el('p',item.text));if(/^https?:\/\//.test(item.url)){const a=el('a',item.source);a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';details.append(a);}}get('issues').append(details);}
  }catch{get('issues').textContent='주간 브리핑을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';}
 }
-window.addEventListener('hashchange',()=>{if(deepCulture())paint()});deepCulture();paint();briefs();try{const k=sessionStorage.getItem('report-key')||localStorage.getItem('report-key');if(k)unlock(k).catch(e=>get('error').textContent=e.message);}catch{}
+window.addEventListener('hashchange',()=>{deepCulture();paint()});deepCulture();paint();briefs();try{const k=sessionStorage.getItem('report-key')||localStorage.getItem('report-key');if(k)unlock(k).catch(e=>get('error').textContent=e.message);}catch{}

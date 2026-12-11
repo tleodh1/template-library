@@ -83,7 +83,13 @@ function closeMenus(){
  document.querySelectorAll('.pop').forEach(p=>p.hidden=true);
  document.querySelectorAll('.navTrigger').forEach(b=>b.setAttribute('aria-expanded','false'));
 }
+function deepCulture(){
+ const m=location.hash.match(/^#culture(?:\/(people|results|hr|draw|annual))?(?:\/(0?[1-9]|1[0-2]))?$/);
+ if(!m)return false;
+ tab='조직문화';subtype=({people:'대상자',results:'운영결과',hr:'인력현황',draw:'대상자',annual:'운영결과'})[m[1]]||'';format='';month='';get('q').value='';Culture.route(['draw','annual'].includes(m[1])?m[1]:'compare',subtype,Number(m[2])||0);return true;
+}
 function choose(category, kind=''){
+ if(location.hash.startsWith('#culture'))history.replaceState(null,'',location.pathname+location.search);
  tab=category;subtype=kind;month='';format='';get('q').value='';closeMenus();paint();
 }
 function initNav(){
@@ -124,6 +130,7 @@ function paint(){
  document.querySelectorAll('.navTrigger').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
  get('brief').hidden=!!tab&&tab!=='Weekly';get('heading').textContent=tab?categoryName(tab):'전체 자료';
  get('gate').hidden=loaded;get('lock').hidden=!loaded;get('facets').hidden=!loaded;
+ document.querySelector('.hero h1').textContent=tab==='조직문화'?'조직문화 자료실':'주주사 보고 자료실';
  const q=get('q').value.trim();
  const candidates=docs.filter(d=>(!tab||d.category===tab)&&(!subtype||d.kind===subtype));
  get('subtypes').replaceChildren();
@@ -165,7 +172,7 @@ async function unlock(raw){
  const manifest=await fetch("/reports/catalog.json",{cache:"no-store"});if(!manifest.ok)throw Error("자료 목록을 읽을 수 없습니다.");const chunks=await manifest.json();
  const [blocks,links]=await Promise.all([Promise.all(chunks.map(part)),part("files.bin")]);const catalog=blocks.flat().map(d=>d.asset===undefined?d:{...d,id:typeof links[d.asset]==='string'?links[d.asset]:links[d.asset]?.id,packed:links[d.asset]?.packed});if(catalog.some(d=>!d.id&&!d.url))throw Error("자료 링크를 불러올 수 없습니다.");
  const cultureData=await part("culture.bin");await Culture.open(cultureData,cryptoKey);docs=prepareCatalog([...catalog,...cultureData.docs]);
- loaded=true;try{sessionStorage.setItem('report-key',key);if(get('remember').checked)localStorage.setItem('report-key',key);}catch{}get('error').textContent='';paint();
+ loaded=true;deepCulture();try{sessionStorage.setItem('report-key',key);if(get('remember').checked)localStorage.setItem('report-key',key);}catch{}get('error').textContent='';paint();
 }
 initNav();
 get('reset').onclick=()=>choose('');
@@ -179,4 +186,4 @@ async function briefs(){
  for(const item of b.items){details.append(el('strong',item.category),el('p',item.text));if(/^https?:\/\//.test(item.url)){const a=el('a',item.source);a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';details.append(a);}}get('issues').append(details);}
  }catch{get('issues').textContent='주간 브리핑을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';}
 }
-paint();briefs();try{const k=sessionStorage.getItem('report-key')||localStorage.getItem('report-key');if(k)unlock(k).catch(e=>get('error').textContent=e.message);}catch{}
+window.addEventListener('hashchange',()=>{if(deepCulture())paint()});deepCulture();paint();briefs();try{const k=sessionStorage.getItem('report-key')||localStorage.getItem('report-key');if(k)unlock(k).catch(e=>get('error').textContent=e.message);}catch{}

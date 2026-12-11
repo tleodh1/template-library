@@ -52,5 +52,6 @@ const Culture=(()=>{
  if(screen==='annual'){annual(root);return}if(screen==='draw'){if(!pick){const k=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone:'Asia/Seoul'}).formatToParts(new Date());pick=k.find(x=>x.type==='year').value+'-'+k.find(x=>x.type==='month').value}draw(root);return}
  const side=node('div','','culture-sidebar');for(const type of ['대상자','운영결과']){const b=btn(type,()=>{const sm=selected;subtype=type;lastKind=type;selected=sm;reshow()});b.setAttribute('aria-pressed',String((kind||'대상자')===type));side.append(b)}root.append(side);comparison(root,kind||'대상자',month)
  }
- return {lock,open,render,attach};
+ function route(view,kind,m){if(!['compare','annual','draw'].includes(view))return;lastKind=kind;screen=view;selected=m||0}
+ return {lock,open,render,attach,route};
 })();

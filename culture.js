@@ -21,10 +21,42 @@ const Culture=(()=>{
  s.append(btn('안건 전체 CSV',()=>csv('오픈토크런치 '+data.year+'년 안건별 처리현황.csv',[['월','분류','주제','안건','직원 요청','보고서 처리 상태','결과·후속 조치','근거'],...all.map(x=>[x.m+'월',x.family,x.topic,x.title,x.request,x.state,x.result,x.basis])])));
  const topics=new Map();for(const x of all){const k=x.topic;if(!topics.has(k))topics.set(k,[]);topics.get(k).push(x)}const repeats=[...topics.entries()].filter(([,items])=>new Set(items.map(x=>x.m)).size>1).sort((a,b)=>b[1].length-a[1].length);if(repeats.length){const det=node('details','','cult-detail');det.append(node('summary','여러 달에 나온 같은 주제'),table(['주제','제안 월','보고서상 처리 상태'],repeats.map(([t,a])=>[t,a.map(i=>i.m+'월').join(' · '),[...new Set(a.map(i=>i.state))].join(' · ')])));s.append(det)}
  }
+ function rosterTable(people,planned=false){
+  const t=node('table','','lunch-roster'),caption=t.createCaption();caption.textContent=planned?'선정 확정자 명단':'실제 참가자 명단';caption.className='roster-sr';
+  const head=t.createTHead().insertRow();for(const title of ['부서','직급','이름']){const th=node('th',title);th.scope='col';head.append(th)}
+  const body=t.createTBody();for(const p of people){const r=body.insertRow(),d=r.insertCell();d.append(node('span',p.team||p.registeredTeam||'미기재'));
+   if(!planned&&p.team&&p.registeredTeam&&p.team!==p.registeredTeam)d.append(node('span','참여 현황표 · '+p.registeredTeam,'roster-source'));
+   if(planned&&p.secondary)d.append(node('span','겸직 · '+p.secondary,'roster-source'));
+   r.insertCell().textContent=p.grade||'미기재';r.insertCell().textContent=p.name||'미기재'}
+  return t
+ }
+ function rosterOverview(root,filter,query){
+  const s=box(root,viewYear+'년 월별 참가자');s.classList.add('lunch-roster-panel');
+  const years=[...new Set([data.year,...Object.keys(saved).map(k=>Number(k.slice(0,4)))])].sort((a,b)=>b-a);
+  if(years.length>1&&!filter){const sel=node('select');for(const y of years)sel.append(new Option(y+'년',y));sel.value=viewYear;sel.onchange=()=>{viewYear=Number(sel.value);selected=0;reshow()};s.append(label('비교 연도',sel))}
+  const tokens=query.trim().normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
+  const matches=p=>{const text=[p.team,p.registeredTeam,p.grade,p.name,p.secondary].filter(Boolean).join(' ').normalize('NFKC').toLowerCase().replace(/\s/g,'');return tokens.every(t=>text.includes(t))};
+  const grid=node('div','','lunch-months'),empty=[];let total=0,months=0;
+  const info=node('p','','cultnote');info.setAttribute('role','status');s.append(info,node('p','부서는 해당 월 자료, 직급은 참여 현황표 기준입니다. 두 자료의 부서 표기가 다르면 현황표 소속을 함께 표시합니다.','cultnote'),grid);
+  for(let m=12;m>=1;m--){if(filter&&m!==Number(filter.slice(-2)))continue;
+   const ps=viewYear===data.year?data.people[m]:null, chosen=saved[viewYear+'-'+String(m).padStart(2,'0')],participants=(ps||[]).filter(matches),planned=(chosen||[]).filter(matches);
+   if(!ps&&!chosen){empty.unshift(m);continue}if(tokens.length&&!participants.length&&!planned.length)continue;
+   const card=node('section','','lunch-month');card.setAttribute('aria-label',m+'월 참가 현황');
+   const header=node('div','','roster-heading'),heading=node('h4',m+'월');header.append(heading,node('span',ps?(participants.length+'명 참여'):'참석 미확인','cult-pill'));card.append(header);
+   if(participants.length){card.append(rosterTable(participants));months++;total+=participants.length}
+   if(planned.length){card.append(node('p','선정 확정 · 실제 참석 미확인','roster-source'),rosterTable(planned,true))}
+   const details=btn(m+'월 상세 보기',()=>{selected=m;reshow();document.getElementById('lunch-month-detail')?.scrollIntoView({block:'start'})});details.className='roster-more';card.append(details);grid.append(card)
+  }
+  info.textContent=(tokens.length?'검색 결과 · ':'')+months+'개월 · 직원 참가 기록 '+total+'명';
+  if(!grid.children.length)s.append(node('p',tokens.length?'일치하는 참가자가 없습니다.':'이 기간에는 등록된 참가 명단이 없습니다.','cultnote'));
+  if(empty.length&&!tokens.length)s.append(node('p','참가 기록 미등록 · '+empty.map(m=>m+'월').join(', '),'cultnote'));
+  if(selected&&!tokens.length)monthDetail(root,selected,'대상자')
+ }
  function monthDetail(root,m,kind){const s=box(root,m+'월 '+(kind==='대상자'?'대상자':'운영결과'));s.id='lunch-month-detail';
  const rows=viewYear===data.year?data.people[m]||[]:[],items=viewYear===data.year?data.issues[m]||[]:[],chosen=saved[viewYear+'-'+String(m).padStart(2,'0')];
  if(kind==='대상자'&&chosen){s.append(node('small','선정 확정 · 실제 참여 미확인'),table(['성명','선정 시 소속','기록 직급'],chosen.map(p=>[p.name,p.team,p.grade])),btn('확정 명단 CSV',()=>csv('오픈토크런치 '+String(viewYear).slice(-2)+'년 '+m+'월 대상자.csv',[['성명','부서','직급','상태'],...chosen.map(p=>[p.name,p.team,p.grade,'선정 확정'])])))}
- if(kind==='대상자'){if(rows.length){s.append(table(['이름','월별 원문 소속¹','참여 현황표 소속','기록 직급'],rows.map(p=>[p.name,p.team,p.registeredTeam,p.grade])),node('p','¹ 월별 자료에 개인별 소속이 없는 경우 참여 현황표의 소속을 표시합니다. 참석 임원은 직원 집계에서 제외했습니다.','cultnote'));if(m===9)s.append(node('p','9월은 참여 현황표 기준입니다. 9월 명단이라는 파일은 본문 일정이 10월이어서 제외했습니다.','cultnote'));}else if(!chosen)s.append(node('p','해당 월의 대상자 자료가 아직 등록되지 않았습니다.'))}
+ if(kind==='운영결과'&&rows.length)s.append(node('h4','참가자 '+rows.length+'명'),rosterTable(rows));
+ if(kind==='대상자'){if(rows.length){s.append(rosterTable(rows),node('p','월별 원문에서 소속을 확인할 수 없는 경우 참여 현황표의 기재 내용을 표시합니다. 참석 임원은 직원 집계에서 제외했습니다.','cultnote'));if(m===9)s.append(node('p','9월은 참여 현황표 기준입니다. 9월 명단이라는 파일은 본문 일정이 10월이어서 제외했습니다.','cultnote'));}else if(!chosen)s.append(node('p','해당 월의 대상자 자료가 아직 등록되지 않았습니다.'))}
  else if(items.length)for(const x of items){const det=node('details','','cult-detail');det.append(node('summary',x.title+' · '+x.state),node('small','직원 의견·요청'),node('p',x.request),node('small','조치 내용·검토 결과'),node('p',x.result),node('p',x.basis,'cultnote'));s.append(det)}else s.append(node('p','해당 월의 운영결과가 아직 등록되지 않았습니다.'));
  const monthPrefix='오픈토크런치 '+String(viewYear).slice(-2)+'년 '+m+'월 ';for(const d of data.docs.filter(d=>d.title.startsWith(monthPrefix)&&d.sub===kind))s.append(link(d))
  }
@@ -47,10 +79,10 @@ const Culture=(()=>{
  }
  function render(root,on,kind,month,q,format){root.replaceChildren();root.hidden=!on;if(!on||!data)return;const was=lastKind;lastKind=kind;if(was!==kind){screen='compare';selected=0}if(month){selected=Number(month.slice(-2));viewYear=Number(month.slice(0,4))}
  if(kind==='인력현황'){const b=box(root,'인력현황과 인사발령');b.append(node('p','수정본에서 부서와 직급을, 변경대조표에서 직원별 수정 근거와 확인 사항을 확인하세요.','cultnote'));return}
- if(q||format)return;const h=node('div','','culture-head');h.append(node('small','조직문화'),node('h2','오픈토크런치'),node('p','참여한 직원과 제안의 처리 경과를 월별로 확인하세요.'));root.append(h);
+ if(q||format){if(q&&!format&&(!kind||kind==='대상자'))rosterOverview(root,month,q);return}const h=node('div','','culture-head');h.append(node('small','조직문화'),node('h2','오픈토크런치'),node('p','참여한 직원과 제안의 처리 경과를 월별로 확인하세요.'));root.append(h);
  const actions=node('div','','culture-actions');for(const [v,t] of [['compare','월별 비교'],['annual','연간 결과보고'],['draw','대상자 추출']]){const b=btn(t,()=>{screen=v;reshow()});b.dataset.view=v;b.setAttribute('aria-pressed',String(screen===v));actions.append(b)}root.append(actions);
  if(screen==='annual'){annual(root);return}if(screen==='draw'){if(!pick){const k=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone:'Asia/Seoul'}).formatToParts(new Date());pick=k.find(x=>x.type==='year').value+'-'+k.find(x=>x.type==='month').value}draw(root);return}
- const side=node('div','','culture-sidebar');for(const type of ['대상자','운영결과']){const b=btn(type,()=>{const sm=selected;subtype=type;lastKind=type;selected=sm;reshow()});b.setAttribute('aria-pressed',String((kind||'대상자')===type));side.append(b)}root.append(side);comparison(root,kind||'대상자',month)
+ const side=node('div','','culture-sidebar');for(const type of ['대상자','운영결과']){const b=btn(type,()=>{const sm=selected;subtype=type;lastKind=type;selected=sm;reshow()});b.setAttribute('aria-pressed',String((kind||'대상자')===type));side.append(b)}root.append(side);if(!kind||kind==='대상자')rosterOverview(root,month,'');else comparison(root,kind,month)
  }
  function route(view,kind,m){if(!['compare','annual','draw'].includes(view))return;lastKind=kind;screen=view;selected=m||0}
  return {lock,open,render,attach,route};

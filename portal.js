@@ -89,6 +89,7 @@ function deepCulture(){
  tab='조직문화';subtype=({people:'대상자',results:'운영결과',hr:'인력현황',draw:'대상자',annual:'운영결과'})[m[1]]||'';format='';month='';get('q').value='';Culture.route(['draw','annual'].includes(m[1])?m[1]:'compare',subtype,Number(m[2])||0);return true;
 }
 function choose(category, kind=''){
+ if(category==='조직문화')Culture.route('compare',kind,0);
  if(location.hash.startsWith('#culture'))history.replaceState(null,'',location.pathname+location.search);
  tab=category;subtype=kind;month='';format='';get('q').value='';closeMenus();paint();
 }
@@ -134,7 +135,7 @@ function paint(){
  const q=get('q').value.trim();
  const candidates=docs.filter(d=>(!tab||d.category===tab)&&(!subtype||d.kind===subtype));
  get('subtypes').replaceChildren();
- if(tab)for(const k of ['',...topics[tab]])get('subtypes').append(button(k||'전체 분류',()=>{subtype=k;month='';paint();},k===subtype));
+ if(tab)for(const k of ['',...topics[tab]])get('subtypes').append(button(k||'전체 분류',()=>{subtype=k;month='';if(tab==='조직문화')Culture.route('compare',k,0);paint();},k===subtype));
  get('formats').replaceChildren();
  for(const t of ['',...new Set(Object.values(fileLabels))])get('formats').append(button(t||'모든 형식',()=>{format=t;paint();},t===format));
  const months=[...new Set(candidates.map(d=>d.period.slice(0,7)).filter(Boolean))].sort().reverse();

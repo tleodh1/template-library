@@ -13,17 +13,19 @@ function rank(d, query) {
  return score;
 }
 const topics = {
+ 임원회의: ['안건요약','회의자료','참고자료'],
  Weekly: ['주간보고', '작성 양식', '동향 기사'],
  Monthly: ['실적', '실적 외', '통합·구분 미표기', '양식·근거자료', '원본 ZIP'],
  사업기획: ['타운홀미팅', '내부 워크숍', '스톤 워크숍', 'C-Level 워크숍', '사업계획', 'IR', '시장지표·전망']
 };
 topics['조직문화']=['대상자','운영결과','인력현황'];
 const fileLabels = {DOCX:'워드',WEBP:'이미지',PPTX:'PPT', PPT:'PPT', PDF:'PDF', XLSX:'엑셀', XLS:'엑셀', ZIP:'ZIP', 기사:'기사'};
-const categoryName = k => ['사업기획','조직문화'].includes(k) ? k : '주주사 '+k;
+const categoryName = k => ['임원회의','사업기획','조직문화'].includes(k) ? k : '주주사 '+k;
 let subtype='', format='', month='';
 function classify(d){
  if(d.category==='조직문화')return d.sub;
  const n=norm(d.title);
+ if(d.category==='임원회의')return /안건|요약/.test(n)?'안건요약':/참고|별첨/.test(n)?'참고자료':'회의자료';
  if(d.category==='Weekly')return d.ext==='기사'?'동향 기사':/양식/.test(n)?'작성 양식':'주간보고';
  if(d.category==='Monthly'){
   if(d.ext==='ZIP')return '원본 ZIP';
@@ -52,7 +54,7 @@ function describe(d){
  d.kind=classify(d);d.fileType=fileLabels[d.ext]||d.ext;
  const cover=coverDate(d);
  d.period=cover||d.date||'';
- d.basis=d.category==='조직문화'&&d.period.length===4?'자료 연도':cover?'표지 보고일':d.period.length===10?'자료 기준일':d.period?'자료 월':'';
+ d.basis=d.category==='임원회의'?'회의일':d.category==='조직문화'&&d.period.length===4?'자료 연도':cover?'표지 보고일':d.period.length===10?'자료 기준일':d.period?'자료 월':'';
  d.nt=norm([d.title,d.category,d.desc,d.location,d.kind,d.fileType,d.date,d.period].join(' '));
  d.nb=norm(d.sections.join(' '));
  return d;
@@ -88,7 +90,13 @@ function deepCulture(){
  if(!m)return false;
  tab='조직문화';subtype=({people:'대상자',results:'운영결과',hr:'인력현황',draw:'대상자',annual:'운영결과'})[m[1]]||'';format='';month='';get('q').value='';Culture.route(['draw','annual'].includes(m[1])?m[1]:'compare',subtype,Number(m[2])||0);return true;
 }
+function deepMeeting(){
+ if(location.hash!=='#executive')return false;
+ tab='임원회의';subtype='';format='';month='';get('q').value='';return true;
+}
 function choose(category, kind=''){
+ if(category==='임원회의') history.replaceState(null,'',location.pathname+location.search+'#executive');
+ else if(location.hash==='#executive')history.replaceState(null,'',location.pathname+location.search);
  if(category==='조직문화')Culture.route('compare',kind,0);
  if(location.hash==='#disclosure'||location.hash.startsWith('#culture')||location.hash==='#office-game')history.replaceState(null,'',location.pathname+location.search);
  tab=category;subtype=kind;month='';format='';get('q').value='';closeMenus();paint();
@@ -117,7 +125,8 @@ function fileRow(d,query){
  if(query){const terms=words(query).flatMap(variants);const snippet=d.sections.find(s=>terms.some(t=>norm(s).includes(t)));if(snippet){const at=Math.max(0,...terms.map(t=>snippet.toLowerCase().indexOf(t)));info.append(el('p',(at>64?'…':'')+snippet.slice(Math.max(0,at-60),at+90),'match'));}}
  const a=el('a',d.packed?'원본 ZIP':d.id?'다운로드':'기사 보기','link');
  a.href=d.id?'https://chatgpt.com/api/library/files/'+encodeURIComponent(d.id)+'/download':d.url;
- a.target='_blank';a.rel='noopener noreferrer';const titleLink=a.cloneNode(false);titleLink.className='file-title';titleLink.textContent=d.title;if(d.category==='조직문화'){Culture.attach(a,d);Culture.attach(titleLink,d);if(!d.parts){const owner=el('a','보관함에서 열기','clink');owner.href='https://chatgpt.com/library?file_id='+encodeURIComponent(d.id)+'&account_id=personal';owner.target='_blank';owner.rel='noopener noreferrer';info.append(owner)}}info.firstChild.replaceChildren(titleLink);row.append(a);return row;
+ a.target='_blank';a.rel='noopener noreferrer';const titleLink=a.cloneNode(false);titleLink.className='file-title';titleLink.textContent=d.title;if(d.category==='임원회의'&&d.id){const owner=el('a','원본 열기','clink');owner.href='https://chatgpt.com/library?file_id='+encodeURIComponent(d.id)+'&account_id=personal';owner.target='_blank';owner.rel='noopener noreferrer';info.append(owner);titleLink.href=owner.href}
+ if(d.category==='조직문화'){Culture.attach(a,d);Culture.attach(titleLink,d);if(!d.parts){const owner=el('a','보관함에서 열기','clink');owner.href='https://chatgpt.com/library?file_id='+encodeURIComponent(d.id)+'&account_id=personal';owner.target='_blank';owner.rel='noopener noreferrer';info.append(owner)}}info.firstChild.replaceChildren(titleLink);row.append(a);return row;
 }
 function drawGroup(parent,title,rows,query,expanded){
  const box=el('details','','folder');box.open=expanded;
@@ -135,7 +144,9 @@ function paint(){
  document.querySelectorAll('.navTrigger').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
  get('brief').hidden=!!tab&&tab!=='Weekly';get('heading').textContent=tab?categoryName(tab):'전체 자료';
  get('gate').hidden=loaded;get('lock').hidden=!loaded;get('facets').hidden=!loaded;
- document.querySelector('.hero h1').textContent=tab==='조직문화'?'조직문화 자료실':'주주사 보고 자료실';
+ document.querySelector('.hero p').textContent=tab==='임원회의'?'회의일이나 안건명으로 임원회의 자료를 검색하세요.':'임원회의, 주주사 보고, 사업기획, 조직문화 자료를 한곳에서 찾아보세요.';
+ get('monthLabel').firstChild.textContent=tab==='임원회의'?'회의 월 ':'보고 월 ';
+ document.querySelector('.hero h1').textContent=tab==='임원회의'?'임원회의 자료실':tab==='조직문화'?'조직문화 자료실':'주주사 보고 자료실';
  const q=get('q').value.trim();
  const home=!tab&&!q;
  document.body.classList.toggle('work-home',home);get('diary').hidden=!home;get('doc-area').hidden=home;get('home-lock').hidden=!loaded;get('home-access').hidden=!home||loaded;
@@ -148,7 +159,7 @@ function paint(){
  get('formats').replaceChildren();
  for(const t of ['',...new Set(Object.values(fileLabels))])get('formats').append(button(t||'모든 형식',()=>{format=t;paint();},t===format));
  const months=[...new Set(candidates.map(d=>d.period.slice(0,7)).filter(Boolean))].sort().reverse();
- get('monthLabel').hidden=!loaded||!['Weekly','Monthly','조직문화'].includes(tab);
+ get('monthLabel').hidden=!loaded||!['임원회의','Weekly','Monthly','조직문화'].includes(tab);
  get('month').replaceChildren(new Option('전체 기간',''),...months.filter(m=>m.length===7).map(m=>new Option(m,m)));get('month').value=month;
  const rows=candidates.filter(d=>(!format||d.fileType===format)&&(!month||d.period.startsWith(month))).map(d=>[d,rank(d,q)]).filter(x=>x[1]>=0)
  .sort((a,b)=>b[1]-a[1]||b[0].period.localeCompare(a[0].period)||a[0].title.localeCompare(b[0].title,'ko')).map(x=>x[0]);
@@ -160,7 +171,7 @@ function paint(){
   if(!tab)list.append(el('h3',categoryName(cat),'cat-title'));
   for(const k of topics[cat]){
    const files=catRows.filter(d=>d.kind===k);if(!files.length)continue;
-   if(['주간보고','실적','실적 외','통합·구분 미표기'].includes(k)){
+   if(cat==='임원회의'||['주간보고','실적','실적 외','통합·구분 미표기'].includes(k)){
     list.append(el('h3',k,'sub-title'));
     const dates=[...new Set(files.map(d=>d.period))].sort().reverse();
     for(const [i,date] of dates.entries()){
@@ -205,4 +216,4 @@ async function briefs(){
  for(const item of b.items){details.append(el('strong',item.category));if(item.headingRows&&item.slideLines){const section=el('div','');section.style.margin='6px 0 16px';item.slideLines.forEach((line,i)=>{const head=item.headingRows.includes(i),node=el('div',line);node.style.cssText='line-height:1.6;color:'+(head?'#0000ff;font-weight:700;margin-top:8px':'#000;font-weight:400');section.append(node)});for(const src of item.sources||[{label:item.source,url:item.url}]){if(!/^https:\/\//.test(src.url))continue;const link=el('a',src.label);link.href=src.url;link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='display:inline-block;margin-right:12px;font-size:12px;color:#000';section.append(link)}details.append(section);continue}details.append(el('p',item.text));if(/^https?:\/\//.test(item.url)){const a=el('a',item.source);a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';details.append(a);}}get('issues').append(details);}
  }catch{get('issues').textContent='주간 브리핑을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';}
 }
-window.addEventListener('hashchange',()=>{deepCulture();paint()});deepCulture();paint();briefs();try{const k=sessionStorage.getItem('report-key')||localStorage.getItem('report-key');if(k)unlock(k).catch(e=>get('error').textContent=e.message);}catch{}
+window.addEventListener('hashchange',()=>{deepMeeting()||deepCulture();paint()});deepMeeting()||deepCulture();paint();briefs();try{const k=sessionStorage.getItem('report-key')||localStorage.getItem('report-key');if(k)unlock(k).catch(e=>get('error').textContent=e.message);}catch{}

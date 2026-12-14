@@ -18,6 +18,12 @@ def extract(path):
         return [line.strip() for line in result.stdout.decode(errors="replace").split("\f") if line.strip()]
     if not is_zipfile(path):
         return []
+    if path.suffix.lower() == ".docx":
+        with ZipFile(path) as archive:
+            doc = ElementTree.fromstring(archive.read("word/document.xml"))
+            ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+            return [line for p in doc.iter(ns+"p")
+                    if (line := "".join(t.text or "" for t in p.iter(ns+"t")).strip())]
     if path.suffix.lower() == ".xlsx":
         from openpyxl import load_workbook
         book = load_workbook(path, read_only=True, data_only=True)
@@ -37,7 +43,7 @@ def main():
     parser.add_argument("document", type=Path)
     parser.add_argument("--key-file", type=Path, required=True)
     parser.add_argument("--library-id", required=True)
-    parser.add_argument("--category", choices=["Weekly","Monthly","사업기획"], required=True)
+    parser.add_argument("--category", choices=["임원회의","Weekly","Monthly","사업기획"], required=True)
     parser.add_argument("--date", required=True)
     parser.add_argument("--description", required=True)
     args = parser.parse_args()

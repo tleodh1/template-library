@@ -1,10 +1,14 @@
 # REFINE 보고 자료실
 
-주주사 Weekly, Monthly, 사업기획 자료를 검색하는 정적 홈페이지입니다. main에 반영하면 기존 Vercel 프로젝트에서 배포합니다.
+임원회의, 주주사 Weekly, Monthly, 사업기획 자료를 검색하는 정적 홈페이지입니다. main에 반영하면 기존 Vercel 프로젝트에서 배포합니다.
 
 ## 파일 추가
 
 인증이 필요한 보관함에 원본을 먼저 저장한 후 scripts/add_document.py에 파일, 보관함 ID, 분류, 기준일, 업무 설명과 자료실 열람키 파일 경로를 전달합니다. Python cryptography와 openpyxl, PDF 본문 추출에는 pdftotext가 필요합니다. 실행 결과 추가된 암호문과 reports/catalog.json을 한 커밋으로 반영합니다. 개인 키, 평문 목록, 원본 사내 파일은 저장소 밖에서 취급합니다. DRM 원본은 원래 보호 상태를 유지합니다.
+
+## 임원회의
+
+상단의 임원회의 메뉴 또는 #executive에서 회의일별로 자료를 확인합니다. 등록 시 --category 임원회의 및 --date YYYY-MM-DD(회의일)를 사용합니다. DOCX 본문과 원본 식별자는 암호화된 목록에서만 관리합니다. 임원회의 자료 등록은 주주사 Weekly 파일과 별개입니다.
 
 ## Weekly 갱신
 

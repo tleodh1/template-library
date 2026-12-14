@@ -7,24 +7,74 @@
       "items": [
         {
           "category": "정부정책",
-          "text": "금융위·금감원은 내부등급법 은행의 고위험 주담대 위험가중치를 유형별 2~4배로 조정할 계획이다. 2027년 1분기 업무보고서부터 적용 예정이다.",
+          "text": "금융위·금감원은 내부등급법 은행의 고위험 주담대 위험가중치를 유형별 2~4배로 조정할 계획이다. 2027년 1분기 업무보고서부터 적용 예정이다. 국토부는 11월 심의한 1,291건 중 472건을 추가 인정했다. 누적 인정 건수는 42,511건이다.",
           "source": "금융위원회 · 12월 10일 가계부채 점검회의",
           "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793168",
           "slideLines": [
-            "고위험 주담대 위험가중치 개편안 발표",
-            "고액·고DSR, 고가·고LTV, 3주택 이상 유형별 2~4배",
-            "내부등급법 은행 2027년 1분기 보고부터 적용 예정(12/10)"
+            "금융위, 2027년 1분기부터 고위험 주담대 위험가중치 상향 예정(12/10)",
+            "내부등급법 은행 기준 25억원 초과 주택에 LTV 40% 초과 시 4배, 3주택 이상 2.5배",
+            "국토부, 11월 전세사기 피해자 등 472건 추가 인정(12/9)",
+            "1,291건 심의, 누적 인정 42,511건, LH 피해주택 매입 누계 12,301호"
+          ],
+          "slideUrls": [
+            "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793168",
+            "https://www.yna.co.kr/view/AKR20261210099100002",
+            "https://www.newspim.com/news/view/20261209000309",
+            "https://www.newspim.com/news/view/20261209000309"
+          ],
+          "headingRows": [
+            0,
+            2
+          ],
+          "sources": [
+            {
+              "label": "금융위 가계부채 점검회의",
+              "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793168"
+            },
+            {
+              "label": "연합뉴스 위험가중치 적용 기준",
+              "url": "https://www.yna.co.kr/view/AKR20261210099100002"
+            },
+            {
+              "label": "뉴스핌 국토부 발표",
+              "url": "https://www.newspim.com/news/view/20261209000309"
+            }
           ]
         },
         {
           "category": "대출시장",
-          "text": "11월 은행 전세자금대출 잔액은 전월 말보다 0.6조원 줄었다. 10월 감소액은 0.8조원이었다. 집단대출 취급이 늘면서 은행 주담대 전체 증가폭은 3.3조원에서 3.6조원으로 확대됐다.",
+          "text": "11월 은행 전세자금대출 잔액은 전월 말보다 0.6조원 줄었다. 10월 감소액은 0.8조원이었다. 집단대출 취급이 늘면서 은행 주담대 전체 증가폭은 3.3조원에서 3.6조원으로 확대됐다. 은행 자체 집단대출 순증액은 10월 1.2조원에서 11월 1.9조원으로 늘었다.",
           "source": "한국은행 · 2026년 11월 금융시장 동향",
           "url": "https://www.bok.or.kr/portal/bbs/P0002017/view.do?depth=200365&menuNo=200365&nttId=11067640&programType=newsData&relate=Y",
           "slideLines": [
-            "11월 은행 전세자금대출 잔액 0.6조원 감소",
-            "전월 대비 잔액 증감 9월 −0.9조 → 10월 −0.8조 → 11월 −0.6조원",
-            "은행 주담대 전체는 집단대출 증가로 3.6조원 순증(한은, 12/10)"
+            "11월 은행 전세자금대출 0.6조원 순감, 15개월 연속 감소(한은, 12/10)",
+            "전월 말 대비 감소액은 9월 0.9조원에서 10월 0.8조원, 11월 0.6조원으로 축소",
+            "집단대출 증가로 은행 주담대 순증액 확대(금융위, 12/10)",
+            "10월 → 11월 주담대 순증액 3.3조원 → 3.6조원, 자체 집단대출 1.2조원 → 1.9조원"
+          ],
+          "slideUrls": [
+            "https://www.bok.or.kr/portal/bbs/P0002017/view.do?depth=200365&menuNo=200365&nttId=11067640&programType=newsData&relate=Y",
+            "https://www.bok.or.kr/portal/bbs/P0002017/view.do?depth=200365&menuNo=200365&nttId=11067640&programType=newsData&relate=Y",
+            "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793168",
+            "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793168"
+          ],
+          "headingRows": [
+            0,
+            2
+          ],
+          "sources": [
+            {
+              "label": "한국은행 금융시장 동향",
+              "url": "https://www.bok.or.kr/portal/bbs/P0002017/view.do?depth=200365&menuNo=200365&nttId=11067640&programType=newsData&relate=Y"
+            },
+            {
+              "label": "금융위 가계대출 동향",
+              "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793168"
+            },
+            {
+              "label": "뉴스핌 전세대출 추이",
+              "url": "https://www.newspim.com/news/view/20261210000401"
+            }
           ]
         },
         {
@@ -33,25 +83,66 @@
           "url": "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?mi=9565&nttSn=118699",
           "source": "한국부동산원·한국은행",
           "slideLines": [
-            "12/7 아파트 전세가격 전주비 전국 +0.07%, 수도권 +0.12%, 서울 +0.10%",
-            "전국 아파트 전세 거래량 9월 3.3만 → 10월 3.9만 호",
-            "계약일 기준·해제 제외, 12/9 조회(한은·부동산원 12/10 공표)"
+            "서울 아파트 전셋값 96주 연속 상승, 전주비 상승률 0.09% → 0.10%",
+            "12/7 기준 전국 +0.07%, 수도권 +0.12%, 경기 +0.15%, 인천 +0.09%(부동산원)",
+            "전국 아파트 전세 거래량 9월 3.3만 호에서 10월 3.9만 호로 증가",
+            "계약일 기준 약 6천 호 증가, 해제 거래 제외(12/9 조회, 한은 12/10 발표)"
           ],
           "slideUrls": [
             "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?mi=9565&nttSn=118699",
+            "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?mi=9565&nttSn=118699",
             "https://www.bok.or.kr/portal/bbs/P0002017/view.do?depth=200365&menuNo=200365&nttId=11067640&programType=newsData&relate=Y",
             "https://www.bok.or.kr/portal/bbs/P0002017/view.do?depth=200365&menuNo=200365&nttId=11067640&programType=newsData&relate=Y"
+          ],
+          "headingRows": [
+            0,
+            2
+          ],
+          "sources": [
+            {
+              "label": "한국부동산원 주간 동향",
+              "url": "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?mi=9565&nttSn=118699"
+            },
+            {
+              "label": "한국은행 거래량",
+              "url": "https://www.bok.or.kr/portal/bbs/P0002017/view.do?depth=200365&menuNo=200365&nttId=11067640&programType=newsData&relate=Y"
+            },
+            {
+              "label": "한국일보 전세 추이",
+              "url": "https://www.hankookilbo.com/news/article/A2026121010110001055"
+            }
           ]
         },
         {
           "category": "매매시장",
-          "text": "12월 7일 기준 서울 아파트 매매가격은 전주보다 0.05% 하락했다. 전주(-0.01%)에 이어 2주 연속 하락했고 낙폭은 0.04%p 확대됐다.",
+          "text": "12월 7일 기준 서울 아파트 매매가격은 전주보다 0.05% 하락했다. 전주(-0.01%)에 이어 2주 연속 하락했고 낙폭은 0.04%p 확대됐다. 경기 상승률은 0.15%에서 0.10%로 낮아졌고 분당구는 0.02% 하락했다.",
           "source": "한국부동산원 · 12월 1주 주간아파트가격동향",
           "url": "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?mi=9565&nttSn=118699",
           "slideLines": [
-            "서울 아파트 매매가격 2주 연속 하락",
-            "주간 −0.01% → −0.05%, 하락폭 0.04%p 확대",
-            "한국부동산원 · 12/7 기준, 12/10 발표"
+            "서울 아파트값 2주 연속 하락, 전주비 −0.01% → −0.05%(12/7 기준)",
+            "송파 −0.58%, 강남 −0.38%, 서초 −0.23%, 노원 +0.20%, 도봉 +0.18%",
+            "경기 아파트값 상승폭 축소, 성남 분당구는 1년 9개월 만에 하락 전환",
+            "경기 주간 상승률 0.15% → 0.10%, 분당구 −0.02%(부동산원, 12/10 발표)"
+          ],
+          "slideUrls": [
+            "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?mi=9565&nttSn=118699",
+            "https://news.sbs.co.kr/news/endPagePrintPopup.do?news_id=N1008886976",
+            "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?mi=9565&nttSn=118699",
+            "https://news.sbs.co.kr/news/endPagePrintPopup.do?news_id=N1008886976"
+          ],
+          "headingRows": [
+            0,
+            2
+          ],
+          "sources": [
+            {
+              "label": "한국부동산원 주간 동향",
+              "url": "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?mi=9565&nttSn=118699"
+            },
+            {
+              "label": "SBS 지역별 변동률",
+              "url": "https://news.sbs.co.kr/news/endPagePrintPopup.do?news_id=N1008886976"
+            }
           ]
         }
       ],
@@ -76,7 +167,8 @@
           "source": "한국은행 · 12월 10일 발표",
           "url": "https://www.bok.or.kr/portal/bbs/P0002017/view.do?depth=200365&menuNo=200365&nttId=11067640&programType=newsData&relate=Y"
         }
-      ]
+      ],
+      "sourceLine": "출처: 금융위·국토부·한국은행·한국부동산원(12/9~10 발표), 한국일보·뉴스핌·SBS"
     }
   ]
 }
